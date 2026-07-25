@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSE 3313 — Week 1 Exam Guide | Computer Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+<style>
+  :root{
+    --bg:#080c17;
+    --bg2:#0d1428;
+    --panel:#121a30;
+    --panel2:#16203c;
+    --border:#232f4d;
+    --gold:#d4af37;
+    --gold-bright:#f2ce6f;
+    --gold-dim:#8a7332;
+    --text:#e7ebf7;
+    --text-dim:#9aa6c9;
+    --text-dimmer:#5d6b92;
+    --affected:#e08a5b;
+    --unaffected:#5b9fd6;
+    --ok:#5fbf8a;
+    --warn:#e0637a;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    background-image:
+      radial-gradient(ellipse 900px 500px at 15% -5%, rgba(212,175,55,0.07), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(91,159,214,0.06), transparent 60%);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.65;
+  }
+  ::selection{background:rgba(212,175,55,0.3);}
+
+  /* Progress bar */
+  #progress{
+    position:fixed; top:0; left:0; height:3px; width:0%;
+    background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright));
+    z-index:1000; transition:width 0.1s ease-out;
+    box-shadow:0 0 8px rgba(242,206,111,0.5);
+  }
+
+  /* Layout */
+  .layout{display:flex; max-width:1400px; margin:0 auto;}
+  nav.sidebar{
+    width:290px; flex-shrink:0; position:sticky; top:0; height:100vh;
+    overflow-y:auto; padding:28px 18px 40px 24px; border-right:1px solid var(--border);
+    background:linear-gradient(180deg, var(--bg2), var(--bg));
+  }
+  nav.sidebar::-webkit-scrollbar{width:6px;}
+  nav.sidebar::-webkit-scrollbar-thumb{background:var(--border); border-radius:4px;}
+
+  .brand{font-family:'Fraunces',serif; font-size:1.05rem; color:var(--gold-bright); font-weight:600; letter-spacing:0.02em;}
+  .brand small{display:block; font-family:'Inter'; font-size:0.72rem; color:var(--text-dimmer); font-weight:500; margin-top:4px; letter-spacing:0.08em; text-transform:uppercase;}
+
+  .navgroup{margin-top:26px;}
+  .navgroup-label{font-size:0.68rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--gold-dim); font-weight:600; margin-bottom:8px; padding-left:10px;}
+  nav.sidebar a{
+    display:block; color:var(--text-dim); text-decoration:none; font-size:0.855rem;
+    padding:6px 10px; border-radius:6px; border-left:2px solid transparent; margin-bottom:1px;
+    transition:all 0.15s ease;
+  }
+  nav.sidebar a:hover{color:var(--gold-bright); background:rgba(212,175,55,0.06);}
+  nav.sidebar a.active{color:var(--gold-bright); border-left-color:var(--gold); background:rgba(212,175,55,0.08); font-weight:600;}
+  nav.sidebar a.sub{padding-left:22px; font-size:0.8rem; color:var(--text-dimmer);}
+  nav.sidebar a.sub.active{color:var(--gold-bright);}
+
+  main{flex:1; min-width:0; padding:48px 56px 120px;}
+
+  /* Header */
+  .hero{margin-bottom:52px; padding-bottom:32px; border-bottom:1px solid var(--border);}
+  .hero .kicker{color:var(--gold); font-size:0.78rem; letter-spacing:0.16em; text-transform:uppercase; font-weight:600;}
+  .hero h1{font-family:'Fraunces',serif; font-size:2.6rem; font-weight:600; margin:10px 0 12px; color:#fff; line-height:1.15;}
+  .hero p{color:var(--text-dim); font-size:1rem; max-width:640px;}
+  .hero .scope{
+    margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;
+  }
+  .scope-pill{
+    font-size:0.78rem; padding:6px 14px; border-radius:20px;
+    border:1px solid var(--border); color:var(--text-dim); background:var(--panel);
+  }
+  .scope-pill.include{border-color:var(--ok); color:var(--ok);}
+  .scope-pill.exclude{border-color:var(--warn); color:var(--warn); text-decoration:line-through; opacity:0.7;}
+
+  /* Section styling */
+  section{margin-bottom:64px; scroll-margin-top:24px;}
+  .part-label{
+    font-size:0.78rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold);
+    font-weight:700; margin-bottom:6px;
+  }
+  h2{font-family:'Fraunces',serif; font-size:1.9rem; font-weight:600; color:#fff; margin:0 0 28px; padding-bottom:14px; border-bottom:1px solid var(--border);}
+  h3{font-family:'Fraunces',serif; font-size:1.28rem; font-weight:600; color:var(--gold-bright); margin:36px 0 14px;}
+  h4{font-size:0.95rem; color:var(--text); font-weight:700; margin:20px 0 8px;}
+  p{color:var(--text-dim); margin:0 0 14px;}
+  strong{color:var(--text); font-weight:600;}
+  ul,ol{color:var(--text-dim); padding-left:22px;}
+  li{margin-bottom:6px;}
+  li strong{color:var(--gold-bright);}
+
+  .card{
+    background:var(--panel); border:1px solid var(--border); border-radius:12px;
+    padding:20px 24px; margin:18px 0;
+  }
+  .card.formula{
+    background:linear-gradient(145deg, var(--panel2), var(--panel));
+    border-color:var(--gold-dim);
+  }
+  .card.formula .flabel{font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--gold); font-weight:700; margin-bottom:10px;}
+  .card.trap{border-color:var(--warn); background:linear-gradient(145deg, rgba(224,99,122,0.07), var(--panel));}
+  .card.trap .flabel{color:var(--warn);}
+  .card.note{border-color:var(--unaffected); background:linear-gradient(145deg, rgba(91,159,214,0.07), var(--panel));}
+  .card.note .flabel{color:var(--unaffected);}
+
+  table{width:100%; border-collapse:collapse; margin:16px 0; font-size:0.88rem;}
+  th,td{padding:9px 14px; text-align:left; border:1px solid var(--border);}
+  th{background:var(--panel2); color:var(--gold-bright); font-weight:600; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em;}
+  td{color:var(--text-dim);}
+  tr:hover td{background:rgba(212,175,55,0.03);}
+
+  code, .mono{font-family:'JetBrains Mono',monospace; font-size:0.86em; color:var(--gold-bright); background:rgba(212,175,55,0.08); padding:1px 6px; border-radius:4px;}
+
+  /* Problem blocks */
+  .problem{
+    border:1px solid var(--border); border-radius:14px; overflow:hidden; margin:26px 0;
+    background:var(--panel);
+  }
+  .problem-head{
+    padding:16px 24px; background:linear-gradient(90deg, rgba(212,175,55,0.1), transparent);
+    border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+  }
+  .problem-head .ptitle{font-family:'Fraunces',serif; font-size:1.1rem; color:var(--gold-bright); font-weight:600;}
+  .problem-head .psource{font-size:0.72rem; color:var(--text-dimmer); text-transform:uppercase; letter-spacing:0.08em;}
+  .problem-body{padding:22px 26px;}
+  .given{
+    background:var(--bg2); border-left:3px solid var(--gold-dim); padding:14px 18px; border-radius:0 8px 8px 0; margin-bottom:18px; font-size:0.92rem; color:var(--text-dim);
+  }
+  .step{margin:16px 0;}
+  .step-label{font-size:0.76rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--gold); font-weight:700; margin-bottom:6px;}
+  .answer-box{
+    margin-top:16px; padding:14px 18px; border-radius:8px;
+    background:rgba(95,191,138,0.08); border:1px solid rgba(95,191,138,0.35);
+    color:#cfe8db; font-weight:500;
+  }
+  .answer-box .lbl{color:var(--ok); font-weight:700; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; display:block; margin-bottom:4px;}
+  .impossible{
+    background:rgba(224,99,122,0.08); border:1px solid rgba(224,99,122,0.35); color:#f2cfd6;
+  }
+  .impossible .lbl{color:var(--warn);}
+
+  .badge{display:inline-block; font-size:0.68rem; padding:3px 9px; border-radius:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin-left:8px;}
+  .badge.affected{background:rgba(224,138,91,0.15); color:var(--affected); border:1px solid rgba(224,138,91,0.4);}
+  .badge.unaffected{background:rgba(91,159,214,0.15); color:var(--unaffected); border:1px solid rgba(91,159,214,0.4);}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:700px){.two-col{grid-template-columns:1fr;}}
+
+  .quickref{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:20px 0;
+  }
+  @media(max-width:800px){.quickref{grid-template-columns:1fr;}}
+  .qcard{background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:16px 18px;}
+  .qcard h5{margin:0 0 8px; color:var(--gold-bright); font-size:0.85rem; font-weight:700;}
+
+  footer{padding:40px 56px; text-align:center; color:var(--text-dimmer); font-size:0.8rem; border-top:1px solid var(--border);}
+
+  @media(max-width:900px){
+    nav.sidebar{position:fixed; left:-290px; z-index:900; transition:left 0.2s; box-shadow:20px 0 40px rgba(0,0,0,0.4);}
+    nav.sidebar.open{left:0;}
+    main{padding:32px 20px 100px;}
+    .hero h1{font-size:2rem;}
+  }
+  .menu-btn{
+    display:none; position:fixed; top:14px; left:14px; z-index:950;
+    background:var(--panel); border:1px solid var(--gold-dim); color:var(--gold-bright);
+    padding:8px 12px; border-radius:8px; font-size:0.85rem; cursor:pointer;
+  }
+  @media(max-width:900px){.menu-btn{display:block;}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<button class="menu-btn" onclick="document.querySelector('nav.sidebar').classList.toggle('open')">☰ Menu</button>
+
+<div class="layout">
+<nav class="sidebar">
+  <div class="brand">CSE 3313<small>Computer Architecture — Week 1</small></div>
+
+  <div class="navgroup">
+    <div class="navgroup-label">Lecture 1 — Theory</div>
+    <a href="#l1-intro" class="nav-link">Innovation Drivers</a>
+    <a href="#l1-hw-sw" class="nav-link">Hardware &amp; Software</a>
+    <a href="#l1-parts" class="nav-link">Parts of a Computer</a>
+    <a href="#l1-os" class="nav-link">OS · Compiler · Assembler</a>
+  </div>
+
+  <div class="navgroup">
+    <div class="navgroup-label">Lecture 2 — Theory</div>
+    <a href="#l2-criteria" class="nav-link">Criteria for Performance</a>
+    <a href="#l2-rt-tp" class="nav-link">Response Time &amp; Throughput</a>
+    <a href="#l2-relperf" class="nav-link">Relative Performance</a>
+    <a href="#l2-exectime" class="nav-link">Elapsed Time vs CPU Time</a>
+    <a href="#l2-clock" class="nav-link">Clock Period &amp; Rate</a>
+    <a href="#l2-cputime" class="nav-link">CPU Time Formula</a>
+    <a href="#l2-cpi" class="nav-link">CPI — Clocks / Instruction</a>
+    <a href="#l2-amdahl" class="nav-link">Amdahl's Law Walkthrough</a>
+  </div>
+
+  <div class="navgroup">
+    <div class="navgroup-label">Quick Reference</div>
+    <a href="#formula-sheet" class="nav-link">Master Formula Sheet</a>
+    <a href="#traps" class="nav-link">Common Exam Traps</a>
+  </div>
+
+  <div class="navgroup">
+    <div class="navgroup-label">Solved Midterm Problems</div>
+    <a href="#p-spring25" class="nav-link">Spring 2025 · Q1</a>
+    <a href="#p-summer25" class="nav-link">Summer 2025 · Q1</a>
+    <a href="#p-fall25" class="nav-link">Fall 2025 · Q1</a>
+    <a href="#p-spring26" class="nav-link">Spring 2026 · Q1</a>
+    <a href="#p-bonus1" class="nav-link">Bonus · FP/INT/L/S/Branch</a>
+    <a href="#p-bonus2" class="nav-link">Bonus · X,Y,Z Classes</a>
+  </div>
+</nav>
+
+<main>
+  <div class="hero">
+    <div class="kicker">CT Exam Prep</div>
+    <h1>Week 1 Complete Guide</h1>
+    <p>Everything from <strong>Lecture 1 (Introduction to Computer Architecture)</strong> and <strong>Lecture 2 (Computer Performance — Part 1)</strong>, followed by every performance/CPI/Amdahl's-Law question that has appeared in a CSE 3313 midterm so far — solved cleanly, with the exact reasoning you need to reproduce under exam pressure.</p>
+    <div class="scope">
+      <span class="scope-pill include">✓ Performance, CPI, Clock Rate, Amdahl's Law</span>
+      <span class="scope-pill exclude">✗ MIPS assembly / machine code (later lecture)</span>
+      <span class="scope-pill exclude">✗ Multiplication / division algorithms (later lecture)</span>
+    </div>
+  </div>
+
+  <!-- ================= LECTURE 1 ================= -->
+  <section id="l1-intro">
+    <div class="part-label">Lecture 1 · Introduction to Computer Architecture</div>
+    <h2>What drives computer architecture forward</h2>
+
+    <p>Three forces explain almost everything about why computers get faster and cheaper, and why architecture as a field exists:</p>
+
+    <h3>1. Transistor scaling</h3>
+    <p>The number of transistors on a chip roughly <strong>doubles every year</strong> while cost per transistor is <strong>halved</strong> over the same span (the classic 48-years-of-microprocessor-trend chart). More transistors in the same space → more logic, more cache, more cores, all for less money.</p>
+
+    <h3>2. Abstraction</h3>
+    <p>A mouse, a keyboard, a whole computer — all are simplified into a small set of behaviors a user or a higher software layer can rely on, hiding the messy circuit board underneath. Abstraction is what lets you write a program without knowing how a transistor works.</p>
+
+    <h3>3. Parallelism &amp; pipelining</h3>
+    <p>One worker digging a ditch takes 2 days; two workers take 1 day. Performance is gained not just by making one unit faster, but by doing more units of work <strong>at the same time</strong> (parallelism) or by overlapping the stages of each unit of work (pipelining).</p>
+
+    <h3>Memory organization (the memory pyramid)</h3>
+    <p>Memory is arranged as a pyramid: the smaller and more expensive it is, the faster and closer to the CPU it sits.</p>
+    <table>
+      <tr><th>Level (top → bottom)</th><th>Size / Capacity</th><th>Speed / Cost</th><th>Persistence</th></tr>
+      <tr><td>Processor registers</td><td>smallest</td><td>fastest, most expensive</td><td>power on, immediate term</td></tr>
+      <tr><td>Processor cache</td><td>small</td><td>very fast, very expensive</td><td>power on, immediate term</td></tr>
+      <tr><td>RAM</td><td>medium</td><td>fast, affordable</td><td>power on, very short term</td></tr>
+      <tr><td>Flash / USB memory</td><td>large</td><td>slower, cheap</td><td>power off, short term</td></tr>
+      <tr><td>Hard drives</td><td>very large</td><td>slow, very cheap</td><td>power off, mid term</td></tr>
+      <tr><td>Tape backup</td><td>very large</td><td>very slow, affordable</td><td>power off, long term</td></tr>
+    </table>
+  </section>
+
+  <section id="l1-hw-sw">
+    <h3>Hardware vs. Software</h3>
+    <div class="two-col">
+      <div class="card">
+        <h4>Software</h4>
+        <ul>
+          <li><strong>Application software</strong> — word processors, email, browsers, games.</li>
+          <li><strong>Systems software</strong> — compilers, operating systems, device drivers.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Hardware</h4>
+        <ul>
+          <li><strong>CPU</strong> (Central Processing Unit)</li>
+          <li><strong>Memory</strong> (RAM, ROM, storage)</li>
+          <li><strong>I/O devices</strong> (mouse, keyboard, monitor)</li>
+        </ul>
+      </div>
+    </div>
+    <p>These nest inside one another: <span class="mono">Hardware → Systems software → Application software</span>.</p>
+  </section>
+
+  <section id="l1-parts">
+    <h3>Basic Parts of a Computer</h3>
+    <ul>
+      <li><strong>CPU</strong> — the "brain"; carries out all decisions/manipulations. Splits into the <strong>ALU</strong> (Arithmetic Logic Unit) and the <strong>CU</strong> (Control Unit).</li>
+      <li><strong>Motherboard</strong> — the main circuit connecting every component.</li>
+      <li><strong>Memory (RAM)</strong> — used for quick access to data while running.</li>
+      <li><strong>Storage</strong> — HDD / SSD, for long-term data.</li>
+      <li><strong>Input devices</strong> — keyboard, mouse, scanner (data in).</li>
+      <li><strong>Output devices</strong> — printer, speaker, monitor (data out).</li>
+    </ul>
+  </section>
+
+  <section id="l1-os">
+    <h3>Operating System, Compiler, Assembler</h3>
+    <div class="card">
+      <h4>Operating System (OS)</h4>
+      <p><strong>Definition:</strong> interfaces between a user's program and the hardware, providing services and supervisory functions.</p>
+      <p><strong>Functions:</strong> handling basic I/O, allocating storage &amp; memory, sharing the computer among multiple simultaneous applications.<br><em>Examples: Windows, Linux, macOS.</em></p>
+    </div>
+    <div class="card">
+      <h4>Compiler</h4>
+      <p>Translates a high-level language program (C, Java) into hardware-executable instructions. This translation is complex — it goes <span class="mono">High-level code → Compiler → Assembly → Assembler → Binary machine code</span>.</p>
+    </div>
+    <div class="card">
+      <h4>Assembler &amp; Assembly Language</h4>
+      <p><strong>Assembler:</strong> a program that translates the symbolic version of instructions into binary.<br><strong>Assembly Language:</strong> a symbolic (human-readable) representation of machine instructions.</p>
+    </div>
+    <div class="card formula">
+      <div class="flabel">Remember this acronym</div>
+      <p style="color:var(--text); margin:0;"><strong>MIPS</strong> = <strong>M</strong>icroprocessor without <strong>I</strong>nterlocked <strong>P</strong>ipeline <strong>S</strong>tages.</p>
+    </div>
+  </section>
+
+  <!-- ================= LECTURE 2 ================= -->
+  <section id="l2-criteria">
+    <div class="part-label">Lecture 2 · Computer Performance — Part 1</div>
+    <h2>The core of the CT — learn every formula here cold</h2>
+
+    <h3>Criteria for Performance</h3>
+    <p>"Performance" isn't one number — for an airplane it could be capacity, range, cruising speed, or <em>throughput</em> (capacity × speed). For a computer, the analogous criteria are:</p>
+    <ul>
+      <li><strong>Processor speed</strong> (GHz) — how quickly instructions execute.</li>
+      <li><strong>Memory</strong> — amount and speed of RAM/cache.</li>
+      <li><strong>Storage</strong> — speed and capacity for reading/writing data.</li>
+      <li><strong>I/O devices</strong> — speed/efficiency of input-output.</li>
+      <li><strong>Software optimization</strong> — efficiency of the OS/applications running.</li>
+    </ul>
+  </section>
+
+  <section id="l2-rt-tp">
+    <h3>Response Time vs. Throughput</h3>
+    <div class="two-col">
+      <div class="card">
+        <h4>Response Time</h4>
+        <p>Time from start to completion of one task. Includes:</p>
+        <ul>
+          <li>Operating system overhead</li>
+          <li>Waiting for I/O and other processes</li>
+          <li>Accessing disk and memory</li>
+          <li>Time actually executing on the CPU</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Throughput</h4>
+        <p>Total amount of work done in a given time.</p>
+        <p><strong>CPU execution time</strong> = total time the CPU spends computing a given task — it <em>excludes</em> I/O time and time running other programs. Also just called <strong>CPU time</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="l2-relperf">
+    <h3>Relative Performance</h3>
+    <div class="card formula">
+      <div class="flabel">Performance ∝ 1 / Execution Time</div>
+      \[ \text{Performance} = \frac{1}{\text{Execution Time}} \]
+      \[ \frac{\text{Performance}_X}{\text{Performance}_Y} = \frac{\text{Execution Time}_Y}{\text{Execution Time}_X} = n \]
+      <p style="color:var(--text-dim); margin-top:10px;">Read as: "<strong>X is n times faster than Y</strong>."</p>
+    </div>
+    <p><strong>Worked example:</strong> a program takes 10 s on Computer A and 15 s on Computer B.</p>
+    \[ \frac{P_A}{P_B}=\frac{E_B}{E_A}=\frac{15}{10}=1.5 \]
+    <p>So <strong>A is 1.5× faster than B.</strong></p>
+  </section>
+
+  <section id="l2-exectime">
+    <h3>Defining Execution Time — the #1 exam trap</h3>
+    <div class="two-col">
+      <div class="card">
+        <h4>Elapsed Time</h4>
+        <p>Total response time — <em>everything</em>: processing + I/O + OS overhead + idle time. This is what "the program took X seconds to complete" usually means.</p>
+      </div>
+      <div class="card">
+        <h4>CPU Time</h4>
+        <p>Time spent <em>actually processing</em> the job — discounts I/O time and other jobs' shares. Computed directly from <span class="mono">Instruction Count × CPI × Clock Cycle Time</span>.</p>
+      </div>
+    </div>
+    <div class="card trap">
+      <div class="flabel">⚠ Why this matters on the exam</div>
+      <p style="color:var(--text);">When a question gives you <em>both</em> (a) an instruction/CPI table <em>and</em> (b) a stated "program completes in X ns" — those are usually <strong>two different quantities</strong>: the CPI table gives you the computed <strong>CPU time</strong>, while the stated total is the <strong>elapsed time</strong> (CPU time + overhead). The gap between them <em>is</em> the "unaffected" overhead in an Amdahl's Law question. Never assume they're the same number without checking what the question is actually asking for.</p>
+    </div>
+  </section>
+
+  <section id="l2-clock">
+    <h3>Clock Period and Clock Rate</h3>
+    <div class="card formula">
+      <div class="flabel">Definitions</div>
+      <p style="color:var(--text);"><strong>Clock period (T):</strong> duration of one clock cycle. e.g. 250 ps = 0.25 ns = 250×10⁻¹² s</p>
+      <p style="color:var(--text);"><strong>Clock frequency / rate (f):</strong> cycles per second. e.g. 4.0 GHz = 4000 MHz = 4.0×10⁹ Hz</p>
+      \[ T = \frac{1}{f} \]
+    </div>
+
+    <div class="card note">
+      <div class="flabel">Memorize this conversion table</div>
+      <table>
+        <tr><th>Symbol</th><th>Value</th><th>Exponent form</th></tr>
+        <tr><td>1 Hz</td><td>1 Hz</td><td>1 Hz</td></tr>
+        <tr><td>1 kHz</td><td>1,000 Hz</td><td>1×10³ Hz</td></tr>
+        <tr><td>1 MHz</td><td>1,000,000 Hz</td><td>1×10⁶ Hz</td></tr>
+        <tr><td>1 GHz</td><td>1,000,000,000 Hz</td><td>1×10⁹ Hz</td></tr>
+      </table>
+    </div>
+
+    <h4>Worked example — Program A on Computer C (10 Hz clock)</h4>
+    <div class="given">Add = 4 pulses, Sub = 2 pulses, Multiplication = 6 pulses. Program: Add, Add, Sub, Sub, Multiplication.</div>
+    <div class="step">
+      <div class="step-label">Step 1 — Total clock pulses</div>
+      <p>4 + 4 + 2 + 2 + 6 = <strong>18 pulses</strong></p>
+    </div>
+    <div class="step">
+      <div class="step-label">Step 2 — Time per clock pulse</div>
+      \[ T=\frac{1}{f}=\frac{1}{10}=0.1\text{ s} \]
+    </div>
+    <div class="step">
+      <div class="step-label">Step 3 — Total run time</div>
+      \[ 18 \times 0.1 = 1.8\text{ s} \]
+    </div>
+    <div class="card formula">
+      <div class="flabel">General rule</div>
+      \[ \text{Time to run a program} = \text{Total clock pulses} \times \text{Time per pulse} = \frac{\text{Total clock pulses}}{\text{Frequency}} \]
+    </div>
+  </section>
+
+  <section id="l2-cputime">
+    <h3>CPU Time Formula</h3>
+    <div class="card formula">
+      <div class="flabel">The single most-used formula in this course</div>
+      \[ \text{CPU Time} = \text{CPU Clock Cycles} \times \text{Clock Cycle Time} = \frac{\text{CPU Clock Cycles}}{\text{Clock Rate}} \]
+    </div>
+    <p>Performance improves two ways:</p>
+    <ul>
+      <li><strong>Reducing</strong> the number of clock cycles (better CPI / fewer instructions)</li>
+      <li><strong>Increasing</strong> the clock rate</li>
+    </ul>
+    <p>A hardware designer must often trade one off against the other — a higher clock rate can increase the number of cycles needed per instruction.</p>
+
+    <h4>Worked example — the 400 MHz → 800 MHz problem</h4>
+    <div class="given">Program runs in 10 s on Computer A (400 MHz clock). Designer wants Computer B to run it in 6 s, but B requires 1.2× as many clock cycles as A for this program. What clock rate should B target?</div>
+    <div class="step">
+      <div class="step-label">Step 1 — Find A's clock cycles</div>
+      \[ \text{CPU Time}_A = \frac{\text{Cycles}_A}{\text{Rate}_A} \;\Rightarrow\; \text{Cycles}_A = 10 \times 400\times10^6 = 4000\times10^6 \text{ cycles} \]
+    </div>
+    <div class="step">
+      <div class="step-label">Step 2 — Find B's clock cycles</div>
+      \[ \text{Cycles}_B = 1.2 \times \text{Cycles}_A = 1.2 \times 4000\times10^6 = 4800\times10^6 \text{ cycles}\]
+    </div>
+    <div class="step">
+      <div class="step-label">Step 3 — Solve for B's clock rate</div>
+      \[ \text{Rate}_B = \frac{\text{Cycles}_B}{\text{CPU Time}_B} = \frac{1.2\times4000\times10^6}{6} = 800\text{ MHz} \]
+    </div>
+    <div class="answer-box"><span class="lbl">Answer</span>Machine B needs <strong>800 MHz</strong> — exactly twice A's clock rate — to run the program in 6 s.</div>
+  </section>
+
+  <section id="l2-cpi">
+    <h3>CPI — Clock Cycles Per Instruction</h3>
+    <p>When different instruction classes take different numbers of cycles, total cycles is a weighted sum:</p>
+    <div class="card formula">
+      \[ \text{Clock Cycles} = \sum_{i=1}^{n} \left( \text{CPI}_i \times \text{Instruction Count}_i \right) \]
+      \[ \text{CPI} = \frac{\text{Clock Cycles}}{\text{Instruction Count}} = \sum_{i=1}^{n}\left(\text{CPI}_i \times \frac{\text{Instruction Count}_i}{\text{Instruction Count}}\right) \]
+      <p style="color:var(--text-dim); margin-top:8px;">The second form is a <strong>weighted average CPI</strong>, weighted by each class's relative frequency.</p>
+    </div>
+
+    <h4>Worked example — comparing two compiled sequences</h4>
+    <table>
+      <tr><th>Instruction</th><th>add</th><th>sub</th><th>addi</th></tr>
+      <tr><td>CPI</td><td>1</td><td>2</td><td>3</td></tr>
+      <tr><td>IC in Sequence 1</td><td>2</td><td>1</td><td>2</td></tr>
+      <tr><td>IC in Sequence 2</td><td>4</td><td>1</td><td>1</td></tr>
+    </table>
+    <div class="two-col">
+      <div class="card">
+        <h4>Sequence 1 (IC = 5)</h4>
+        <p>Cycles = 2×1 + 1×2 + 2×3 = <strong>10</strong></p>
+        <p>Avg CPI = 10 / 5 = <strong>2.0</strong></p>
+      </div>
+      <div class="card">
+        <h4>Sequence 2 (IC = 6)</h4>
+        <p>Cycles = 4×1 + 1×2 + 1×3 = <strong>9</strong></p>
+        <p>Avg CPI = 9 / 6 = <strong>1.5</strong></p>
+      </div>
+    </div>
+    <p>Lower average CPI (Sequence 2) means fewer cycles are needed on average per instruction — even though it has <em>more</em> instructions overall.</p>
+
+    <h4>Worked example — comparing two full computers</h4>
+    <div class="given">Computer A: Cycle Time = 250 ps, CPI = 2.0. Computer B: Cycle Time = 500 ps, CPI = 1.2. Same ISA — which is faster, and by how much?</div>
+    \[ \text{CPU Time}_A = IC \times \text{CPI}_A \times \text{Cycle Time}_A = IC\times2.0\times250\text{ps}=IC\times500\text{ps} \]
+    \[ \text{CPU Time}_B = IC \times \text{CPI}_B \times \text{Cycle Time}_B = IC\times1.2\times500\text{ps}=IC\times600\text{ps} \]
+    \[ \frac{\text{CPU Time}_B}{\text{CPU Time}_A}=\frac{600}{500}=1.2 \]
+    <div class="answer-box"><span class="lbl">Answer</span>Computer A is <strong>1.2× faster</strong> than Computer B.</div>
+  </section>
+
+  <section id="l2-amdahl">
+    <h3>Amdahl's Law — how the "affected / unaffected" questions work</h3>
+    <p>This is the pattern behind almost every multi-part performance question on the midterm. Split total execution time into a part you can improve (<span class="badge affected">Affected</span>) and a part you can't (<span class="badge unaffected">Unaffected</span>):</p>
+    <div class="card formula">
+      \[ T_{\text{old}} = T_{\text{affected}} + T_{\text{unaffected}} \]
+      \[ T_{\text{new}} = \frac{T_{\text{affected}}}{k} + T_{\text{unaffected}} \]
+      <p style="color:var(--text-dim); margin-top:8px;">where <span class="mono">k</span> is the improvement/speedup factor applied <em>only</em> to the affected portion. Overall speedup is always <span class="mono">T_old / T_new</span>.</p>
+    </div>
+    <div class="card trap">
+      <div class="flabel">⚠ If k comes out negative or huge</div>
+      <p style="color:var(--text);">If solving for <span class="mono">k</span> gives a <strong>negative number</strong>, the target speedup is <strong>impossible</strong> — the unaffected time alone already exceeds the target total time, so no amount of improvement to the affected part can reach it. Always check the sign before reporting an answer.</p>
+    </div>
+  </section>
+
+  <!-- ================= FORMULA SHEET ================= -->
+  <section id="formula-sheet">
+    <div class="part-label">Quick Reference</div>
+    <h2>Master Formula Sheet</h2>
+    <div class="quickref">
+      <div class="qcard"><h5>Clock period ↔ rate</h5>\[T=\frac{1}{f}\]</div>
+      <div class="qcard"><h5>CPU Time</h5>\[\text{CPU Time}=\frac{\text{Cycles}}{\text{Clock Rate}}\]</div>
+      <div class="qcard"><h5>Total cycles (weighted)</h5>\[\sum(\text{CPI}_i \times IC_i)\]</div>
+      <div class="qcard"><h5>Average CPI</h5>\[\frac{\text{Total Cycles}}{\text{Total IC}}\]</div>
+      <div class="qcard"><h5>CPU Time (full form)</h5>\[IC \times \text{CPI} \times \text{Cycle Time}\]</div>
+      <div class="qcard"><h5>Relative performance</h5>\[\frac{P_X}{P_Y}=\frac{E_Y}{E_X}\]</div>
+      <div class="qcard"><h5>Amdahl's Law</h5>\[T_{new}=\frac{T_{aff}}{k}+T_{unaff}\]</div>
+      <div class="qcard"><h5>Overall speedup</h5>\[\frac{T_{old}}{T_{new}}\]</div>
+    </div>
+  </section>
+
+  <section id="traps">
+    <h2>Common Exam Traps</h2>
+    <div class="card trap"><div class="flabel">1 · Elapsed vs CPU time</div><p style="color:var(--text);">A given "program completes in X ns" is usually <strong>elapsed time</strong> (includes overhead), while a CPI table gives you <strong>CPU time</strong> (computed, no overhead). Read carefully which one a sub-question wants — later parts of the question often tell you explicitly (e.g. "using the execution time from part (i)").</p></div>
+    <div class="card trap"><div class="flabel">2 · Negative improvement factor = impossible</div><p style="color:var(--text);">If <span class="mono">k &lt; 0</span>, say so explicitly: the target speedup cannot be achieved because the unaffected time alone exceeds the target.</p></div>
+    <div class="card trap"><div class="flabel">3 · Unit conversions</div><p style="color:var(--text);">GHz → Hz is ×10⁹, ps → ns is ÷1000. A single missed power of ten changes every downstream answer — always write out the exponent.</p></div>
+    <div class="card trap"><div class="flabel">4 · "n times faster" is always Execution Time ratio, inverted</div><p style="color:var(--text);">"X is n times faster than Y" → \(n = E_Y/E_X\), <strong>not</strong> \(E_X/E_Y\). Double-check which one is on top.</p></div>
+  </section>
+
+  <!-- ================= SOLVED MIDTERM PROBLEMS ================= -->
+  <section id="solved-intro">
+    <div class="part-label">Applying the Theory</div>
+    <h2>Solved Midterm Problems (Performance / CPI / Amdahl's Law only)</h2>
+    <p>Every Question 1 from every available CSE 3313 midterm, worked from scratch using the formulas above. MIPS-assembly and multiplication/division questions are intentionally excluded — those belong to later lectures.</p>
+  </section>
+
+  <!-- SPRING 2025 -->
+  <section id="p-spring25">
+    <div class="problem">
+      <div class="problem-head"><span class="ptitle">Instruction Classes A, B, C — Affected/Unaffected &amp; 3× Speedup</span><span class="psource">Midterm · Spring 2025 · Q1</span></div>
+      <div class="problem-body">
+        <div class="given">Three instruction classes A, B, C with CPI = 2, 1.5, 2.2. Clock frequency = 2 GHz (cycle time = 0.5 ns). P1: A=100, B=110, C=116. P2: A=112, B=100, C=40. Both P1 and P2 actually take <strong>450 ns</strong> to complete.</div>
+
+        <h4>(i) Affected and unaffected time for both programs</h4>
+        <div class="step">
+          <div class="step-label">Compute base CPU time from the CPI table (this is the "affected" / improvable part)</div>
+          \[ P1: (100\times2)+(110\times1.5)+(116\times2.2)=620.2\text{ cycles} \Rightarrow \frac{620.2}{2\times10^9}=310.1\text{ ns} \]
+          \[ P2: (112\times2)+(100\times1.5)+(40\times2.2)=462\text{ cycles} \Rightarrow \frac{462}{2\times10^9}=231\text{ ns} \]
+        </div>
+        <div class="step">
+          <div class="step-label">Unaffected = given total − computed base</div>
+          <p>P1: 450 − 310.1 = <strong>139.9 ns</strong>. P2: 450 − 231 = <strong>219 ns</strong>.</p>
+        </div>
+        <div class="answer-box"><span class="lbl">Answer</span>P1 → <span class="badge affected">Affected 310.1 ns</span> <span class="badge unaffected">Unaffected 139.9 ns</span><br>P2 → <span class="badge affected">Affected 231 ns</span> <span class="badge unaffected">Unaffected 219 ns</span></div>
+
+        <h4>(ii) Improvement factor for a 3× total speedup</h4>
+        <div class="step"><div class="step-label">Target time</div><p>\(450 \div 3 = 150\text{ ns}\)</p></div>
+        <div class="step">
+          <div class="step-label">P1 — solve for k</div>
+          \[150=\frac{310.1}{k}+139.9 \;\Rightarrow\; k=\frac{310.1}{150-139.9}=\frac{310.1}{10.1}\approx 30.7\]
+        </div>
+        <div class="answer-box"><span class="lbl">Answer — P1</span>k ≈ <strong>30.7</strong> — achievable, though it demands an extreme improvement to the affected portion.</div>
+        <div class="step">
+          <div class="step-label">P2 — solve for k</div>
+          \[150=\frac{231}{k}+219 \;\Rightarrow\; k=\frac{231}{150-219}=\frac{231}{-69}\approx -3.35\]
+        </div>
+        <div class="answer-box impossible"><span class="lbl">Answer — P2</span>k is <strong>negative → impossible</strong>. P2's unaffected time (219 ns) alone already exceeds the 150 ns target.</div>
+
+        <h4>(iii) IC for class C so that P2's execution time equals P1's</h4>
+        <div class="step"><div class="step-label">Target: P2's base time = P1's base time = 310.1 ns → cycles</div>
+          \[310.1\text{ ns} \times 2\times10^9 = 620.2 \text{ cycles}\]
+        </div>
+        <div class="step"><div class="step-label">Solve for C</div>
+          \[112(2)+100(1.5)+C(2.2)=620.2\]
+          \[224+150+2.2C=620.2 \;\Rightarrow\; 2.2C=246.2 \;\Rightarrow\; C\approx 111.9\]
+        </div>
+        <div class="answer-box"><span class="lbl">Answer</span>Instruction class C needs <strong>≈ 112 instructions</strong>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMER 2025 -->
+  <section id="p-summer25">
+    <div class="problem">
+      <div class="problem-head"><span class="ptitle">Program P on Computer A / B — CPI table, 2× speedup, Amdahl's Law</span><span class="psource">Midterm · Summer 2025 · Q1</span></div>
+      <div class="problem-body">
+        <div class="given">Computer A, clock = 2 GHz. Program P: addi(4,CPI2), add(4,CPI1), beq(2,CPI4), bne(1,CPI4), slt(2,CPI3), sll(2,CPI4), and(3,CPI2), j(2,CPI8). Program P is stated to require 50 ns to complete on A (elapsed time — a distractor for this part, see the trap box in the theory section above).</div>
+
+        <h4>(i) Execution (CPU) time of P on Computer A</h4>
+        <div class="step"><div class="step-label">Total cycles from the CPI table</div>
+          \[4(2)+4(1)+2(4)+1(4)+2(3)+2(4)+3(2)+2(8)=8+4+8+4+6+8+6+16=60\text{ cycles}\]
+        </div>
+        <div class="step"><div class="step-label">CPU time</div>\[\frac{60}{2\times10^9}=30\text{ ns}\]</div>
+        <div class="answer-box"><span class="lbl">Answer</span>Execution (CPU) time = <strong>30 ns</strong>. (Note: the given "50 ns" is elapsed time including overhead — a different quantity, used only if a later part explicitly calls for it.)</div>
+
+        <h4>(ii) Average CPI of Computer B (10 GHz, 2× faster, same ISA)</h4>
+        <div class="step"><div class="step-label">Target CPU time for B</div><p>\(30 \div 2 = 15\text{ ns}\)</p></div>
+        <div class="step"><div class="step-label">Total instruction count (same ISA → same 20 instructions)</div>
+          <p>4+4+2+1+2+2+3+2 = <strong>20</strong></p>
+        </div>
+        <div class="step"><div class="step-label">Solve for average CPI using CPU Time = IC × CPI × Cycle Time</div>
+          \[15 = 20 \times \text{CPI}_{avg} \times \frac{1}{10\times10^9}\text{s} = 20\times\text{CPI}_{avg}\times0.1\text{ns}\]
+          \[15 = 2\times\text{CPI}_{avg} \;\Rightarrow\; \text{CPI}_{avg}=7.5\]
+        </div>
+        <div class="answer-box"><span class="lbl">Answer</span>Average CPI of Computer B = <strong>7.5</strong>.</div>
+
+        <h4>(iii) Improvement factor from a better Arithmetic Unit (target: 2× total speedup)</h4>
+        <div class="given">Using the 30 ns from part (i): Arithmetic unit = 65%, Logical unit = 25%, Branch = 10%.</div>
+        <div class="step"><div class="step-label">Split the time</div>
+          <p>Arithmetic (affected) = 0.65×30 = <strong>19.5 ns</strong>. Logical + Branch (unaffected) = 0.25×30 + 0.10×30 = 7.5+3 = <strong>10.5 ns</strong>.</p>
+        </div>
+        <div class="step"><div class="step-label">Target time (2× speedup)</div><p>30 ÷ 2 = 15 ns</p></div>
+        <div class="step"><div class="step-label">Solve for k</div>
+          \[15=\frac{19.5}{k}+10.5 \;\Rightarrow\; k=\frac{19.5}{15-10.5}=\frac{19.5}{4.5}\approx 4.33\]
+        </div>
+        <div class="answer-box"><span class="lbl">Answer</span>The Arithmetic Unit must be improved by a factor of <strong>≈ 4.33×</strong>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FALL 2025 -->
+  <section id="p-fall25">
+    <div class="problem">
+      <div class="problem-head"><span class="ptitle">R/I/J Type Instructions — Affected/Unaffected, Required Clock Rate, R-type Speedup</span><span class="psource">Midterm · Fall 2025 · Q1</span></div>
+      <div class="problem-body">
+        <div class="given">Program P on Computer A, clock = 2 GHz. R Type: count 10, CPI 3. I Type: count 5, CPI 6. J Type: count 4, CPI 2. Program completes in <strong>50 ns</strong> (elapsed).</div>
+
+        <h4>(a) Affected and unaffected time</h4>
+        <div class="step"><div class="step-label">Cycles per type &amp; total</div>
+          \[R: 10\times3=30,\quad I:5\times6=30,\quad J:4\times2=8 \Rightarrow \text{Total}=68\text{ cycles}\]
+        </div>
+        <div class="step"><div class="step-label">Base (affected) CPU time</div>\[\frac{68}{2\times10^9}=34\text{ ns}\]</div>
+        <div class="step"><div class="step-label">Unaffected</div><p>50 − 34 = <strong>16 ns</strong></p></div>
+        <div class="answer-box"><span class="lbl">Answer</span><span class="badge affected">Affected 34 ns</span> <span class="badge unaffected">Unaffected 16 ns</span></div>
+
+        <h4>(b) Clock frequency for Computer B to run P in half the time (same ISA)</h4>
+        <div class="step"><div class="step-label">Target elapsed time</div><p>50 ÷ 2 = 25 ns</p></div>
+        <div class="step"><div class="step-label">Same ISA → same 68 cycles; solve for rate</div>
+          \[\text{Rate}_B=\frac{68\text{ cycles}}{25\text{ ns}}=2.72\text{ GHz}\]
+        </div>
+        <div class="answer-box"><span class="lbl">Answer</span>Computer B needs a clock rate of <strong>2.72 GHz</strong>.</div>
+
+        <h4>(c) Improvement factor if R-type instructions are improved 2×</h4>
+        <div class="step"><div class="step-label">Split the affected 34 ns by type</div>
+          <p>R = 10×3×0.5 = <strong>15 ns</strong>, I = 5×6×0.5 = <strong>15 ns</strong>, J = 4×2×0.5 = <strong>4 ns</strong> (15+15+4 = 34 ✓)</p>
+        </div>
+        <div class="step"><div class="step-label">Only R-type is affected this time; everything else (I + J + overhead) is unaffected</div>
+          <p>Unaffected = 15 (I) + 4 (J) + 16 (overhead) = <strong>35 ns</strong>. Affected = R-type = <strong>15 ns</strong>.</p>
+        </div>
+        <div class="step"><div class="step-label">New R-type time (improved 2×) and new total</div>
+          \[\text{New R} = \frac{15}{2}=7.5\text{ ns} \;\Rightarrow\; T_{new}=7.5+35=42.5\text{ ns}\]
+        </div>
+        <div class="step"><div class="step-label">Overall improvement factor (speedup)</div>
+          \[\text{Speedup}=\frac{T_{old}}{T_{new}}=\frac{50}{42.5}\approx 1.18\]
+        </div>
+        <div class="answer-box"><span class="lbl">Answer</span>Overall improvement factor ≈ <strong>1.18×</strong>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPRING 2026 -->
+  <section id="p-spring26">
+    <div class="problem">
+      <div class="problem-head"><span class="ptitle">Processor P — Classes A, B, C; Delay Contribution, 3× Speedup, Matching Avg CPI</span><span class="psource">Midterm · Spring 2026 · Q1</span></div>
+      <div class="problem-body">
+        <div class="given">CPI: A=2, B=1, C=3. Clock = 2 GHz (cycle time 0.5 ns). P(IC): A=100, B=110, C=116. Q(IC): A=80, B=120, C=195.</div>
+
+        <h4>(a) Which class contributes the most delay?</h4>
+        <div class="step"><div class="step-label">Time contribution per class, for program P</div>
+          \[A: 100\times2\times0.5=100\text{ ns} \quad B:110\times1\times0.5=55\text{ ns} \quad C:116\times3\times0.5=174\text{ ns}\]
+        </div>
+        <div class="answer-box"><span class="lbl">Answer</span>Class <strong>C</strong> contributes the most delay (174 ns — highest CPI combined with a large instruction count).</div>
+
+        <h4>(b) Overall speedup of P if class C is improved 3×</h4>
+        <div class="step"><div class="step-label">Total cycles / time for P</div>
+          \[100(2)+110(1)+116(3)=200+110+348=658 \text{ cycles} \Rightarrow \frac{658}{2\times10^9}=329\text{ ns}\]
+        </div>
+        <div class="step"><div class="step-label">Affected (class C) / unaffected split</div>
+          <p>Affected = 116×3×0.5 = <strong>174 ns</strong>. Unaffected = 329 − 174 = <strong>155 ns</strong>.</p>
+        </div>
+        <div class="step"><div class="step-label">Improve C by 3× and recompute total</div>
+          \[\text{New C}=\frac{174}{3}=58\text{ ns} \Rightarrow T_{new}=58+155=213\text{ ns}\]
+        </div>
+        <div class="step"><div class="step-label">Speedup</div>\[\frac{329}{213}\approx1.545\]</div>
+        <div class="answer-box"><span class="lbl">Answer</span>Overall speedup ≈ <strong>1.545×</strong>.</div>
+
+        <h4>(c) IC for class C in Q so that Q's average CPI matches P's</h4>
+        <div class="step"><div class="step-label">Average CPI of P</div>
+          \[\text{Avg CPI}_P=\frac{658}{100+110+116}=\frac{658}{326}\approx2.018\]
+        </div>
+        <div class="step"><div class="step-label">Set up Q's average CPI equal to 2.018, solve for C</div>
+          \[\frac{80(2)+120(1)+C(3)}{80+120+C}=2.018\]
+          \[280+3C=2.018(200+C)=403.6+2.018C\]
+          \[0.982C=123.6 \;\Rightarrow\; C\approx125.9\]
+        </div>
+        <div class="answer-box"><span class="lbl">Answer</span>Instruction class C needs <strong>≈ 126 instructions</strong>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BONUS 1 -->
+  <section id="p-bonus1">
+    <div class="problem">
+      <div class="problem-head"><span class="ptitle">FP / INT / L·S / Branch — Amdahl's Law with a Better ALU</span><span class="psource">Practice Set · Problems Related to Performance</span></div>
+      <div class="problem-body">
+        <div class="given">Clock rate = 3 GHz. FP: count 150, CPI 5. INT: count 20, CPI 3. L/S: count 50, CPI 4. Branch: count 35, CPI 2. Goal: make the program run 3× faster using a better ALU that only speeds up FP instructions.</div>
+        <div class="step"><div class="step-label">Total cycles and execution time</div>
+          \[150(5)+20(3)+50(4)+35(2)=750+60+200+70=1080\text{ cycles}\]
+          \[\text{Exec Time}=\frac{1080}{3\times10^9}=360\text{ ns}\]
+        </div>
+        <div class="step"><div class="step-label">Target time (3× speedup)</div><p>360 ÷ 3 = 120 ns</p></div>
+        <div class="step"><div class="step-label">Affected (FP) / unaffected split</div>
+          \[\text{FP time}=\frac{150\times5}{3\times10^9}=250\text{ ns (affected)}\]
+          <p>Unaffected = 360 − 250 = <strong>110 ns</strong></p>
+        </div>
+        <div class="step"><div class="step-label">Solve Amdahl's Law for k</div>
+          \[120=\frac{250}{k}+110 \;\Rightarrow\; k=\frac{250}{120-110}=\frac{250}{10}=25\]
+        </div>
+        <div class="answer-box"><span class="lbl">Answer</span>The FP unit (ALU) must be improved by a factor of <strong>25×</strong>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BONUS 2 -->
+  <section id="p-bonus2">
+    <div class="problem">
+      <div class="problem-head"><span class="ptitle">Instruction Classes X, Y, Z — Comparing Two Programs</span><span class="psource">Practice Set · Problems Related to Performance</span></div>
+      <div class="problem-body">
+        <div class="given">CPI: X=1.5, Y=2.5, Z=3.0. Clock = 2.7 GHz. Q1: X=30, Y=40, Z=25. Q2: X=30, Y=30, Z=70. Which program runs faster, and by how much?</div>
+        <div class="step"><div class="step-label">Total cycles</div>
+          \[Q1: 30(1.5)+40(2.5)+25(3.0)=45+100+75=220\text{ cycles}\]
+          \[Q2: 30(1.5)+30(2.5)+70(3.0)=45+75+210=330\text{ cycles}\]
+        </div>
+        <div class="step"><div class="step-label">Execution times</div>
+          \[Q1:\frac{220}{2.7\times10^9}\approx81.4\text{ ns} \qquad Q2:\frac{330}{2.7\times10^9}\approx122\text{ ns}\]
+        </div>
+        <div class="step"><div class="step-label">Relative performance</div>
+          \[\frac{P_{Q1}}{P_{Q2}}=\frac{E_{Q2}}{E_{Q1}}=\frac{122}{81.4}\approx1.5\]
+        </div>
+        <div class="answer-box"><span class="lbl">Answer</span><strong>Q1 is faster</strong> than Q2, by a factor of ≈ <strong>1.5×</strong> (81.4 ns vs 122 ns).</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card note">
+      <div class="flabel">How to use this guide before the CT</div>
+      <p style="color:var(--text);">1) Re-derive every formula in the Lecture 2 section without looking. 2) Redo all six solved problems on paper, checking only the final numbers against this page. 3) Skim the "Common Exam Traps" box right before you walk in — the elapsed-vs-CPU-time trap and the negative-k check are the two mistakes that cost the most marks.</p>
+    </div>
+  </section>
+</main>
+</div>
+
+<footer>CSE 3313 — Computer Architecture · Week 1 (Lecture 1 &amp; 2) Exam Guide</footer>
+
+<script>
+  // scroll progress bar
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    document.getElementById('progress').style.width = scrolled + '%';
+  });
+
+  // active nav highlighting
+  const links = document.querySelectorAll('.nav-link');
+  const sections = Array.from(links).map(l => document.querySelector(l.getAttribute('href')));
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        const id = '#' + entry.target.id;
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === id));
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+  sections.forEach(s => { if(s) observer.observe(s); });
+
+  // close mobile menu on link click
+  links.forEach(l => l.addEventListener('click', () => {
+    document.querySelector('nav.sidebar').classList.remove('open');
+  }));
+</script>
+</body>
+</html>
