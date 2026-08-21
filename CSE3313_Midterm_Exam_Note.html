@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSE 3313 — Complete Midterm Exam Note</title>
+<style>
+:root{
+  --bg:#0f1117; --bg-alt:#141822; --card:#1a1f2b; --text:#e7e9ee; --muted:#98a0b3;
+  --accent:#7dd3fc; --accent2:#fbbf24; --danger:#f87171; --good:#4ade80; --border:#2a3040;
+  --code-bg:#0b0e14;
+}
+*{box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  margin:0;line-height:1.6;}
+.wrap{max-width:980px;margin:0 auto;padding:24px 18px 80px;}
+h1{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:10px;margin-bottom:6px;}
+.subtitle{color:var(--muted);font-size:.92rem;margin-bottom:20px;}
+h2{color:var(--accent);font-size:1.25rem;margin-top:46px;border-left:4px solid var(--accent);padding-left:10px;}
+h3{color:#c9d3e6;font-size:1.05rem;margin-top:24px;}
+h4{color:#b9c2d6;font-size:.95rem;margin-top:16px;margin-bottom:6px;}
+p{margin:8px 0;}
+nav{background:var(--bg-alt);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:28px;}
+nav b{color:var(--accent2);}
+nav ol{margin:8px 0 0;padding-left:20px;}
+nav a{color:var(--text);text-decoration:none;}
+nav a:hover{color:var(--accent);text-decoration:underline;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:14px 0;}
+.formula{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:12px 16px;
+  font-family:'Consolas','Courier New',monospace;color:#a5e6ff;margin:10px 0;overflow-x:auto;font-size:.92rem;}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;
+  overflow-x:auto;font-size:.86rem;line-height:1.55;}
+code{font-family:'Consolas','Courier New',monospace;color:#c9f299;}
+pre code{color:#dbe6f5;}
+.comment{color:#6b7686;}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.88rem;}
+th,td{border:1px solid var(--border);padding:6px 10px;text-align:center;}
+th{background:var(--bg-alt);color:var(--accent2);}
+td.l{text-align:left;}
+.pitfall{background:rgba(248,113,113,.08);border-left:4px solid var(--danger);border-radius:6px;
+  padding:10px 14px;margin:12px 0;}
+.pitfall b{color:var(--danger);}
+.trick{background:rgba(74,222,128,.08);border-left:4px solid var(--good);border-radius:6px;
+  padding:10px 14px;margin:12px 0;}
+.trick b{color:var(--good);}
+.watch{background:rgba(251,191,36,.08);border-left:4px solid var(--accent2);border-radius:6px;
+  padding:10px 14px;margin:12px 0;}
+.watch b{color:var(--accent2);}
+.tag{display:inline-block;background:var(--bg-alt);border:1px solid var(--border);border-radius:5px;
+  padding:1px 8px;font-size:.72rem;color:var(--muted);margin-left:6px;}
+.banglish{font-style:italic;color:#cfd8ea;}
+hr{border:none;border-top:1px solid var(--border);margin:34px 0;}
+.checklist li{margin:6px 0;}
+.badge{background:var(--accent);color:#0f1117;font-weight:700;border-radius:5px;padding:1px 7px;font-size:.75rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>CSE 3313 — Computer Architecture</h1>
+<div class="subtitle">Complete Midterm Exam Note — built from all 5 past papers (Spring 2026, Fall 2025, Summer 2025, Spring 2025 ×2). Formulas + fully worked examples + pitfalls/tricks for full marks.</div>
+
+<nav>
+<b>Every midterm = same 3 question types, every time:</b>
+<ol>
+<li><a href="#q1">Performance / CPI / Speedup analysis</a> — 10 marks</li>
+<li><a href="#q2a">C → MIPS assembly conversion</a> — 4–8 marks</li>
+<li><a href="#q2b">MIPS → Machine code conversion</a> — 3 marks</li>
+<li><a href="#q2c">Register/bit-field capacity questions</a> — 4–7 marks</li>
+<li><a href="#q3">Multiplication / Division hardware algorithm</a> — 4–5 marks</li>
+<li><a href="#checklist">Exam-day checklist</a></li>
+</ol>
+</nav>
+
+<h2 id="q1">1. Performance / CPI / Speedup Analysis</h2>
+
+<div class="formula">
+CPU Time = IC × CPI × Cycle Time = IC × CPI ÷ Clock Frequency<br>
+Total Cycles = Σ (IC<sub>class</sub> × CPI<sub>class</sub>)<br>
+Average CPI = Total Cycles ÷ Total IC &nbsp;<span class="comment">(NOT the simple average of the CPI values!)</span><br>
+Speedup = Old Execution Time ÷ New Execution Time<br>
+Amdahl's Law: New Time = Unaffected Time + (Affected Time ÷ Improvement Factor)
+</div>
+
+<div class="pitfall"><b>Pitfall #1 — Average CPI.</b> <span class="banglish">Onek student CPI gulor simple average kore fele (e.g. (2+1+3)/3). Eta ভুল। Average CPI mane weighted average = Total Cycles ÷ Total Instructions — IC gulo weight hishebe kaj kore.</span></div>
+
+<div class="pitfall"><b>Pitfall #2 — "Affected vs Unaffected" time.</b> If the paper gives you a total execution time (e.g. "program requires 50 ns") <em>and</em> a table of instruction classes/CPIs, first compute the time explained by the table (IC×CPI×CycleTime, summed). If that number is <em>less</em> than the given total, the difference is <b>Unaffected Time</b> (fixed overhead — treat it as NOT changing when you improve one instruction class or change clock frequency). This unaffected chunk stays constant in every follow-up sub-question unless the question says otherwise.</div>
+
+<h3>Worked Example 1 — Spring 2026, Q1 (clean, unambiguous)</h3>
+<p>CPI: A=2, B=1, C=3. Clock = 2 GHz → cycle time = 0.5 ns. P(IC): A=100,B=110,C=116. Q(IC): A=80,B=120,C=195.</p>
+
+<p><b>(a) Which class delays the program most?</b></p>
+<div class="formula">
+Time_A(P) = 100×2×0.5 = 100 ns<br>
+Time_B(P) = 110×1×0.5 = 55 ns<br>
+Time_C(P) = 116×3×0.5 = <b>174 ns ← largest</b>
+</div>
+<p><b>Answer: Class C</b> — highest CPI combined with a large IC dominates, even though B has more instructions than A.</p>
+<div class="trick"><b>Trick:</b> Never judge by IC alone or CPI alone — always multiply. A class with fewer instructions but much higher CPI can still dominate.</div>
+
+<p><b>(b) Execution time of class C improved 3×. Overall speedup of P?</b></p>
+<div class="formula">
+Old total = 100+55+174 = 329 ns<br>
+New Time_C = 174 ÷ 3 = 58 ns<br>
+New total = 100+55+58 = 213 ns<br>
+Speedup = 329 ÷ 213 ≈ <b>1.54</b>
+</div>
+<div class="pitfall"><b>Pitfall:</b> Only class C's time changes — A and B stay exactly the same. Don't divide the whole total by 3.</div>
+
+<p><b>(c) Program Q must reach the average CPI of P. Find IC of class C in Q.</b></p>
+<div class="formula">
+Avg CPI of P = (100×2 + 110×1 + 116×3) ÷ (100+110+116) = 658 ÷ 326 ≈ 2.0184<br><br>
+Let IC_C(Q) = x. Total IC_Q = 200+x. Total Cycles_Q = 160+120+3x = 280+3x<br><br>
+(280+3x) ÷ (200+x) = 658 ÷ 326<br>
+326(280+3x) = 658(200+x)<br>
+91280 + 978x = 131600 + 658x<br>
+320x = 40320 &nbsp;→&nbsp; <b>x = 126</b>
+</div>
+<div class="trick"><b>Trick:</b> This is always a cross-multiplication algebra problem once you set up "Total Cycles ÷ Total IC = target CPI". Set the unknown as x, write total cycles and total IC in terms of x, then solve. Always sanity-check by plugging x back in.</div>
+
+<h3>Worked Example 2 — Fall 2025, Q1 (a) &amp; (c) (affected/unaffected pattern)</h3>
+<p>R-type: count 10, CPI 3. I-type: count 5, CPI 6. J-type: count 4, CPI 2. Clock 2 GHz → cycle 0.5 ns. Given: program completes in <b>50 ns</b>.</p>
+<div class="formula">
+Table-based time = (10×3 + 5×6 + 4×2) × 0.5 ns = 68 × 0.5 = 34 ns<br>
+Given total = 50 ns<br>
+<b>Affected time = 34 ns</b> &nbsp; (explained by the classified instructions)<br>
+<b>Unaffected time = 50 − 34 = 16 ns</b> &nbsp; (fixed overhead, unrelated to these instruction classes)
+</div>
+
+<p><b>(c) Improvement factor if R-type execution is improved 2×</b></p>
+<div class="formula">
+R-type time = 10×3×0.5 = 15 ns (part of the 34 ns affected time)<br>
+New R-type time = 15 ÷ 2 = 7.5 ns<br>
+New total = 50 − 15 + 7.5 = 42.5 ns<br>
+Improvement factor = 50 ÷ 42.5 ≈ <b>1.18</b>
+</div>
+<div class="trick"><b>Trick — this is Amdahl's Law in disguise.</b> Formula: New Total = Old Total − (old piece being improved) + (old piece ÷ improvement factor). Everything NOT being improved (including the unaffected/overhead time) stays untouched.</div>
+
+<div class="watch"><b>Watch out — genuinely ambiguous sub-question (Fall 2025, Q1-b):</b> "Computer B wants to run P in half the execution time — find required clock frequency." The answer depends on whether the 16 ns <i>unaffected</i> time is assumed to stay <b>fixed in real time</b> (common convention — it represents overhead like memory latency that doesn't speed up with a faster CPU clock) or whether it <b>scales</b> with frequency along with everything else.
+<br><br>
+<u>If unaffected time is fixed:</u> New total = 25 ns → new affected time = 25−16 = 9 ns → same 68 cycles must fit in 9 ns → f<sub>B</sub> = 68 ÷ 9 ns ≈ <b>7.56 GHz</b>.
+<br><u>If everything scales with frequency (simplest view, ignore the split):</u> f<sub>B</sub> = 2 × 2 GHz = <b>4 GHz</b>.
+<br><br>
+<span class="banglish">Class-e teacher affected/unaffected concept যেভাবে explain koreche, sheivabei follow koro — dui-e valid logic, kintu answer alada hoy. Exam-e nijer assumption ta ekta line-e likhe dio, partial marks pabe even if the wrong branch is picked.</span></div>
+
+<h3>Worked Example 3 — Amdahl's Law with percentage breakdown (Summer 2025, Q1-iii style)</h3>
+<p>When a question gives you percentages of total time (e.g. "Arithmetic 65%, Logical 25%, Branch 10%") instead of separate IC/CPI tables, this is <b>pure Amdahl's Law</b> — no need to touch the instruction table at all.</p>
+<div class="formula">
+Fraction improved (F) = 0.65 (arithmetic)<br>
+Speedup of that fraction (S) = 2×<br>
+New Total = Old Total × [(1−F) + F/S] = Old Total × [0.35 + 0.325] = Old Total × 0.675<br>
+Improvement factor = 1 ÷ 0.675 ≈ <b>1.48</b>
+</div>
+<div class="pitfall"><b>Pitfall:</b> Only ONE component is being improved (arithmetic here) — logical (25%) and branch (10%) portions are copied over unchanged into the new total. Don't apply the 2× to the whole program.</div>
+
+<div class="watch"><b>General exam tip for Q1:</b> Always identify which "mode" the question is in before calculating:
+<ul>
+<li>Mode A — table of IC+CPI per class, compute times directly (Example 1 style)</li>
+<li>Mode B — table + a separately-given total time that doesn't match → affected/unaffected split (Example 2 style)</li>
+<li>Mode C — percentages of time given directly → straight Amdahl's Law, ignore any instruction table (Example 3 style)</li>
+</ul>
+Misidentifying the mode is the #1 reason marks are lost on Q1.</div>
+
+<hr>
+
+<h2 id="q2a">2. C → MIPS Assembly Conversion</h2>
+<div class="card">
+<b>Register convention used across every paper:</b>
+<ul>
+<li>Function arguments arrive in <code>$a0, $a1, $a2...</code> (in call order)</li>
+<li>Local variables that must survive a function call (used both before <i>and</i> after a <code>jal</code>) → <code>$s0..$s7</code></li>
+<li>Pure scratch/temporary values → <code>$t0..$t9</code></li>
+<li>Return value comes back in <code>$v0</code>; return address handled by <code>$ra</code></li>
+<li>To call: <code>jal function_name</code>. To return: <code>jr $ra</code>.</li>
+</ul>
+</div>
+
+<div class="pitfall"><b>Pitfall — the given ISA subset has NO multiply/divide instruction</b> (check the opcode table: only add, sub, lw, sw, and, or, nor, andi, ori, sll, srl, beq, bne, slt, j, jr, jal, addi). So:
+<ul>
+<li><code>x % (power of 2 N)</code> → <code>andi $t, $x, (N-1)</code> &nbsp;<span class="comment">e.g. %16 → andi with 15, %8 → andi with 7, %32 → andi with 31</span></li>
+<li><code>x * (power of 2 N)</code> → <code>sll $t, $x, log2(N)</code> &nbsp;<span class="comment">e.g. *16 → sll by 4, *4 (word offset) → sll by 2</span></li>
+<li><code>~x</code> (bitwise NOT) → MIPS has no NOT — use <code>nor $t, $x, $zero</code></li>
+</ul>
+<span class="banglish">Eta answer likhar age exam-e note kore rakho: "ISA-te mult/div instruction nai, tai shift/mask trick use kortesi" — professor eta dekhle bujhbe je tumi bhalo bhabe bujhecho keno andi/sll use korlam.</span></div>
+
+<div class="pitfall"><b>Pitfall — parameter binding is positional, not by name.</b> If a function is defined as <code>myfunction(int y, int x)</code> and called as <code>myfunction(c, d)</code>, then inside the function <b>y = c</b> and <b>x = d</b> — purely by position, regardless of how similar the names look. <code>return x - y</code> therefore computes <code>d - c</code>, not <code>c - d</code>. This exact trap appears in the Spring 2026 paper.</div>
+
+<div class="pitfall"><b>Pitfall — mod-by-AND only matches C's <code>%</code> for non-negative values.</b> For negative inputs, C's <code>%</code> and bitwise AND masking give different results in general. In this course's exam context you should still use the andi trick (it's the only tool available), but it's worth a one-line note in your answer that you're demonstrating the standard shift/mask technique.</div>
+
+<h3>Worked Example A — if/else with function call (Spring 2026)</h3>
+<pre><code>int main() {
+    int a = 25, b = a % 16;
+    int c = ~(a | 5);
+    int d = ~b;
+    if (c >= d) { int e = myfunction(c,d); }
+    else { int e = myfunction(a,b); }
+}
+int myfunction(int y, int x) { return x - y; }</code></pre>
+<pre><code>main:
+    addi $s0, $zero, 25       <span class="comment"># a = 25</span>
+    andi $s1, $s0, 15         <span class="comment"># b = a % 16  (16=2^4 → mask 15)</span>
+    ori  $t0, $zero, 5
+    or   $t0, $s0, $t0        <span class="comment"># t0 = a | 5</span>
+    nor  $s2, $t0, $zero      <span class="comment"># c = ~(a|5)</span>
+    nor  $s3, $s1, $zero      <span class="comment"># d = ~b</span>
+    slt  $t1, $s2, $s3        <span class="comment"># t1 = 1 if c &lt; d  (opposite of c&gt;=d)</span>
+    bne  $t1, $zero, ELSE     <span class="comment"># if c&lt;d, go ELSE branch</span>
+    add  $a0, $zero, $s2      <span class="comment"># y = c</span>
+    add  $a1, $zero, $s3      <span class="comment"># x = d</span>
+    jal  myfunction
+    add  $s4, $zero, $v0      <span class="comment"># e = return value</span>
+    j    END
+ELSE:
+    add  $a0, $zero, $s0      <span class="comment"># y = a</span>
+    add  $a1, $zero, $s1      <span class="comment"># x = b</span>
+    jal  myfunction
+    add  $s4, $zero, $v0
+END:
+
+myfunction:                    <span class="comment"># y in $a0, x in $a1</span>
+    sub  $v0, $a1, $a0         <span class="comment"># return x - y</span>
+    jr   $ra</code></pre>
+<div class="trick"><b>Trick — turning "if (cond)" into MIPS.</b> MIPS only branches on equality/inequality-to-zero (beq/bne) or has slt for less-than. So compute the OPPOSITE condition into a temp register with slt, then <code>bne temp,$zero,ELSE_LABEL</code> to jump away when the original condition is false. <span class="banglish">Direction ulta hoye gele pura logic ulte jabe — eta সবচেয়ে common mark-losing mistake.</span></div>
+
+<h3>Worked Example B — while loop with array access (Fall 2025)</h3>
+<pre><code>int my_function(int a, int b, int arr[]) {
+    int sum;
+    while (b >= a) {
+        sum += ~(arr[b] * 16) % 32;
+        a++;
+    }
+    return sum;
+}</code></pre>
+<pre><code>my_function:                   <span class="comment"># a=$a0, b=$a1, arr=$a2, sum=$s0</span>
+LOOP:
+    slt  $t0, $a1, $a0         <span class="comment"># t0 = 1 if b &lt; a  → exit condition</span>
+    bne  $t0, $zero, END
+    sll  $t1, $a1, 2           <span class="comment"># t1 = b*4 (word offset)</span>
+    add  $t1, $t1, $a2         <span class="comment"># t1 = &amp;arr[b]</span>
+    lw   $t2, 0($t1)           <span class="comment"># t2 = arr[b]</span>
+    sll  $t2, $t2, 4           <span class="comment"># t2 = arr[b]*16</span>
+    nor  $t2, $t2, $zero       <span class="comment"># t2 = ~(arr[b]*16)</span>
+    andi $t2, $t2, 31          <span class="comment"># t2 = t2 % 32 (32=2^5 → mask 31)</span>
+    add  $s0, $s0, $t2         <span class="comment"># sum += t2</span>
+    addi $a0, $a0, 1           <span class="comment"># a++</span>
+    j    LOOP
+END:
+    add  $v0, $s0, $zero
+    jr   $ra</code></pre>
+<div class="pitfall"><b>Pitfall — loop-exit direction.</b> <code>while (b >= a)</code> continues while b≥a, so you must exit when <code>b &lt; a</code>. Test <code>slt $t0,$a1,$a0</code> (b&lt;a) then <code>bne $t0,$zero,END</code>. <span class="banglish">Onek somoy student slt-er arguments ulta likhe fele — always double check: slt $d,$s,$t mane $d = ($s &lt; $t) ? 1 : 0.</span></div>
+<div class="watch"><b>Note:</b> The C source has an uninitialized <code>sum</code> — that's a bug in the given code, not something you should "fix." Translate the code exactly as written; this is a translation task, not a correctness review.</div>
+
+<h3>Worked Example C — for loop with array store (Summer 2025)</h3>
+<pre><code>int my_function(int i, int n, int arr[]) {   // a assigned to $s0 by compiler
+    int a = 10;
+    for (i = 0; i <= n; i++) {
+        arr[i*2] = ~(a & n);
+    }
+    return a;
+}</code></pre>
+<pre><code>my_function:                   <span class="comment"># i=$a0, n=$a1, arr=$a2</span>
+    addi $s0, $zero, 10        <span class="comment"># a = 10</span>
+FOR:
+    slt  $t0, $a1, $a0         <span class="comment"># t0 = 1 if n &lt; i  (i.e. i&gt;n)</span>
+    bne  $t0, $zero, ENDFOR
+    and  $t1, $s0, $a1         <span class="comment"># t1 = a &amp; n</span>
+    nor  $t1, $t1, $zero       <span class="comment"># t1 = ~(a&amp;n)</span>
+    sll  $t2, $a0, 3           <span class="comment"># t2 = i*2*4 = i*8  (combined into ONE shift)</span>
+    add  $t2, $t2, $a2         <span class="comment"># t2 = &amp;arr[i*2]</span>
+    sw   $t1, 0($t2)
+    addi $a0, $a0, 1           <span class="comment"># i++</span>
+    j    FOR
+ENDFOR:
+    add  $v0, $s0, $zero
+    jr   $ra</code></pre>
+<div class="trick"><b>Trick — combine constant multiplications.</b> <code>arr[i*2]</code> needs index×2, then ×4 for word size = ×8 total → one <code>sll $t2,$a0,3</code> (2×4=8=2³) instead of two separate shifts. Saves an instruction and looks sharper on the answer script.</div>
+
+<hr>
+
+<h2 id="q2b">3. MIPS → Machine Code Conversion</h2>
+<div class="formula">
+<b>R-type</b> (add, sub, and, or, nor, slt, sll, srl, jr): opcode(6) | rs(5) | rt(5) | rd(5) | shamt(5) | funct(6)<br>
+<b>I-type</b> (lw, sw, andi, ori, addi, beq, bne): opcode(6) | rs(5) | rt(5) | immediate/offset(16)<br>
+<b>J-type</b> (j, jal): opcode(6) | address(26)
+</div>
+
+<div class="pitfall"><b>Pitfall #1 — destination register field.</b> For <code>add $d,$s,$t</code>: <b>rd = d</b> (destination), rs = s, rt = t. The destination is the <b>rd</b> field, NOT rt. Mixing this up is the most common mistake in this section.</div>
+
+<div class="pitfall"><b>Pitfall #2 — shift instructions use a different field pattern.</b> For <code>sll $d,$t,shamt</code>: <b>rs = 0</b> (unused!), rt = source register, rd = destination, shamt = the actual shift amount (0–31, since it's a fixed 5-bit field regardless of register count). This trips up students who assume every R-type follows the add/sub pattern.</div>
+
+<div class="pitfall"><b>Pitfall #3 — <code>jr</code> is R-type, not J-type</b> despite the name. opcode=0, rs=$ra, rt=0, rd=0, shamt=0, funct=8.</div>
+
+<div class="pitfall"><b>Pitfall #4 — branch address field is NOT the raw target address.</b> beq/bne's address field = <code>(target_address − (PC+4)) ÷ 4</code> — a signed, word-aligned <b>offset</b> from the instruction after the branch, not the target address itself.</div>
+
+<div class="pitfall"><b>Pitfall #5 — jump address field.</b> j/jal's address field = <code>target_address ÷ 4</code> (word index — memory is byte-addressed but instructions are word-aligned, so the low 2 bits are always 0 and dropped).</div>
+
+<h3>Fully Worked Example (Spring 2026, Q2-b)</h3>
+<p>Register numbers: $t0=8, $t1=9, $t2=10, $s0=16, $s1=17, $s2=18, $v0=2, $a0=4, $ra=31, $zero=0.</p>
+<pre><code>100: LOOP
+104: slt $t0, $s1, $s2
+108: beq $t0, $zero, END
+112: lw  $t1, 32($s0)
+116: sll $t2, $t1, 10
+120: j   LOOP
+124: END
+128: add $v0, $a0, $ra</code></pre>
+<table>
+<tr><th>Addr</th><th>Instr</th><th>Type</th><th>opcode</th><th>rs</th><th>rt</th><th>rd/imm/addr</th><th>shamt</th><th>funct</th></tr>
+<tr><td>104</td><td class="l">slt $t0,$s1,$s2</td><td>R</td><td>0</td><td>17</td><td>18</td><td>rd=8</td><td>0</td><td>42</td></tr>
+<tr><td>108</td><td class="l">beq $t0,$zero,END</td><td>I</td><td>4</td><td>8</td><td>0</td><td>offset=(124−112)/4=3</td><td>—</td><td>—</td></tr>
+<tr><td>112</td><td class="l">lw $t1,32($s0)</td><td>I</td><td>35</td><td>16</td><td>9</td><td>imm=32</td><td>—</td><td>—</td></tr>
+<tr><td>116</td><td class="l">sll $t2,$t1,10</td><td>R</td><td>0</td><td>0 (unused)</td><td>9</td><td>rd=10</td><td>10</td><td>0</td></tr>
+<tr><td>120</td><td class="l">j LOOP</td><td>J</td><td>2</td><td colspan="4">address = 100÷4 = 25</td><td>—</td></tr>
+<tr><td>128</td><td class="l">add $v0,$a0,$ra</td><td>R</td><td>0</td><td>4</td><td>31</td><td>rd=2</td><td>0</td><td>32</td></tr>
+</table>
+<p class="banglish">Prottek row-e first check koro: instruction ta konta — add/sub/and/or/nor/slt/sll/srl → R-type; lw/sw/andi/ori/addi/beq/bne → I-type; j/jal → J-type. Tarpor field bosao. shift instruction hole rs=0 mone rekho.</p>
+
+<hr>
+
+<h2 id="q2c">4. Register / Bit-field Capacity Questions</h2>
+<div class="formula">
+Register field width = ⌈log₂(number of registers)⌉ bits<br>
+Remaining field (immediate / offset / address) = Instruction size − opcode bits − (all register fields used)
+</div>
+
+<div class="trick"><b>The core trade-off this whole section tests:</b> more registers → wider register fields → less room left for the immediate/address field in a fixed instruction size. Always compute register field width FIRST, then subtract to get what's left for immediate/address, THEN check whether a given value fits.</div>
+
+<h3>Worked Example 1 — 1000 registers (Spring 2026)</h3>
+<p>1000 registers, 32-bit instruction, 6-bit opcode.</p>
+<div class="formula">
+Register field width = ⌈log₂1000⌉ = 10 bits &nbsp;<span class="comment">(2⁹=512 &lt; 1000 ≤ 1024=2¹⁰)</span><br>
+I-type (lw-style) layout: opcode(6) + rs(10) + rt(10) + immediate(?) = 32 → immediate = <b>6 bits</b><br>
+Max unsigned value in 6 bits = 2⁶−1 = 63 → largest addressable location = 63, <b>second largest = 62</b>
+</div>
+<p><b>Can we use <code>andi $s0, $s1, 1023</code>?</b></p>
+<div class="formula">
+andi is I-type → immediate field = 6 bits (as above) → max representable value = 63<br>
+1023 needs 10 bits to represent → <b>NOT valid</b>, the immediate field overflows.
+</div>
+<div class="pitfall">This exact "immediate overflow because register count ate all the bits" trap appears in <b>every single paper</b> in some form (andi 1023 here; andi/1024 in the Fall 2025 array question below). It is the single highest-yield trick to master in this section.</div>
+
+<h3>Worked Example 2 — array bug detection (Fall 2025)</h3>
+<pre><code>int arr[301] = {0};
+int c = arr[0] & 1024;</code></pre>
+<p>256 registers, 32-bit instruction, 6-bit opcode.</p>
+<div class="formula">
+Register field = ⌈log₂256⌉ = 8 bits (exact fit, 256=2⁸)<br>
+andi immediate field = 32 − 6 − 8 − 8 = 10 bits → max value = 2¹⁰−1 = <b>1023</b><br>
+1024 needs 11 bits → <b>error: <code>andi $t,$t,1024</code> cannot be encoded</b>, immediate exceeds the 10-bit field by exactly 1.
+</div>
+
+<h3>Worked Example 3 — shamt limit &amp; branch address width (Spring 2025)</h3>
+<p><b>Can we write <code>sll $t0, $s1, 40</code>?</b></p>
+<div class="formula">
+shamt is always a fixed <b>5-bit</b> field in R-type (independent of register count, since it's a literal shift amount, not a register ID) → max value = 2⁵−1 = 31<br>
+40 > 31 → <b>invalid</b>, cannot encode a shift amount of 40.
+</div>
+<div class="pitfall">Don't confuse shamt with the register/immediate field width — shamt stays 5 bits no matter how many registers the processor has.</div>
+
+<p><b>Max value of Y in <code>beq $s5, $zero, Y</code></b> (256 registers, 32-bit instr, 6-bit opcode):</p>
+<div class="formula">
+Register field = 8 bits → address field = 32 − 6 − 8 − 8 = 10 bits<br>
+If signed (branches can go backward): max positive Y = 2⁹−1 = 511<br>
+If treated as raw unsigned field capacity: max Y = 2¹⁰−1 = 1023
+</div>
+<div class="watch"><span class="banglish">Eita course convention-er upor depend kore — class-e teacher branch offset-ke signed hishebe treat korte bolechilo naki raw field capacity hishebe, sheita mind kore answer likho. Method (field width বের kora) shothik thaklei partial/full marks pabe.</span></div>
+
+<h3>Worked Example 4 — custom ISA array size (Summer 2025, "MIPS 3313")</h3>
+<p>16 registers, byte-addressable, 16-bit instruction &amp; register size, 3-bit opcode. <code>lw</code> format: opcode | rs | rt | constant.</p>
+<div class="formula">
+Register field = ⌈log₂16⌉ = 4 bits (rs=4, rt=4)<br>
+Constant (offset) field = 16 − 3 − 4 − 4 = 5 bits<br>
+Byte range reachable = 2⁵ = 32 bytes → max array size = 32 bytes ÷ (element size in bytes)
+</div>
+<div class="watch">Divide the byte range by the element's size (e.g. 2 bytes per element if register/word size is 16 bits) to convert "bytes reachable" into "number of array elements" — confirm which unit your professor expects the final answer in (bytes vs elements).</div>
+
+<hr>
+
+<h2 id="q3">5. Multiplication &amp; Division Hardware Algorithms</h2>
+
+<h3>A) Basic Multiplication Algorithm (2n-bit product, multiplicand widens)</h3>
+<div class="card">
+Multiplicand: widens to 2n bits, shifts <b>LEFT</b> each cycle.<br>
+Multiplier: n bits, shifts <b>RIGHT</b> each cycle (test LSB before shifting).<br>
+Product: 2n bits, starts at 0.<br>
+Repeat n times: <b>if Multiplier's LSB = 1 → Product += Multiplicand</b>; then shift Multiplicand left, shift Multiplier right.
+</div>
+<p><b>Worked example: A=9, B=8, n=4 bits</b> (Spring 2026, Q3)</p>
+<table>
+<tr><th>Step</th><th>Multiplier LSB</th><th>Action</th><th>Product</th><th>Multiplicand</th><th>Multiplier</th></tr>
+<tr><td>Init</td><td>—</td><td>—</td><td>00000000</td><td>00001001</td><td>1000</td></tr>
+<tr><td>1</td><td>0</td><td>no add</td><td>00000000</td><td>00010010</td><td>0100</td></tr>
+<tr><td>2</td><td>0</td><td>no add</td><td>00000000</td><td>00100100</td><td>0010</td></tr>
+<tr><td>3</td><td>0</td><td>no add</td><td>00000000</td><td>01001000</td><td>0001</td></tr>
+<tr><td>4</td><td>1</td><td>Product += Multiplicand</td><td><b>01001000</b></td><td>10010000</td><td>0000</td></tr>
+</table>
+<p>Final Product = 01001000₂ = <b>72</b> = 9×8 ✓</p>
+
+<h3>B) Optimized Multiplication Algorithm (n-bit ALU, combined 2n-bit shift register)</h3>
+<div class="card">
+Multiplicand: stays n bits, never shifts.<br>
+Product register: 2n bits total = [Upper n bits][Lower n bits]. Lower half starts holding the <b>Multiplier</b>; upper half starts at 0.<br>
+Repeat n times: <b>if the rightmost bit of the WHOLE register = 1 → add Multiplicand to the UPPER half only</b>; then shift the <b>entire</b> 2n-bit register right by 1.
+</div>
+<div class="trick">This is "optimized" because it needs only an <b>n-bit adder</b> (not 2n-bit), by reusing one shift register for both the shrinking multiplier and the growing product.</div>
+
+<p><b>Worked example: X=5, Y=6, n=4 bits</b> (Summer 2025, Q3-a)</p>
+<table>
+<tr><th>Step</th><th>Reg LSB</th><th>Action</th><th>Register (upper|lower) before shift</th><th>After shift</th></tr>
+<tr><td>Init</td><td>—</td><td>—</td><td>—</td><td>0000 0110</td></tr>
+<tr><td>1</td><td>0</td><td>no add</td><td>0000 0110</td><td>0000 0011</td></tr>
+<tr><td>2</td><td>1</td><td>upper += 0101</td><td>0101 0011</td><td>0010 1001</td></tr>
+<tr><td>3</td><td>1</td><td>upper += 0101</td><td>0111 1001</td><td>0011 1100</td></tr>
+<tr><td>4</td><td>0</td><td>no add</td><td>0011 1100</td><td>0001 1110</td></tr>
+</table>
+<p>Final = 00011110₂ = <b>30</b> = 5×6 ✓</p>
+
+<div class="pitfall"><b>Pitfall:</b> the "shift right" is applied to the <b>entire combined register</b> (both halves together), not each half separately — this is exactly how the upper half's bits migrate down into the lower half over the iterations, which is the whole point of the optimization.</div>
+
+<div class="formula">Size of the product register in the optimized algorithm for n-bit operands = <b>2n bits</b> (holds both halves at once). E.g. two 5-bit numbers → 10-bit product register.</div>
+
+<h3>C) Optimized (Restoring) Division Algorithm</h3>
+<div class="card">
+Divisor: n bits, fixed, never shifts.<br>
+Remainder register: 2n bits = [Upper][Lower], lower half starts holding the <b>Dividend</b>, upper starts at 0.<br>
+Repeat n times:
+<ol>
+<li>Shift the entire Remainder register LEFT by 1.</li>
+<li>Subtract Divisor from the upper half (test subtraction).</li>
+<li>If the result is <b>negative</b> → restore (keep upper half as it was <i>before</i> the subtraction) and set the new lower-half LSB to <b>0</b>.<br>
+If the result is <b>non-negative</b> → keep the subtracted value in upper half, set lower-half LSB to <b>1</b>.</li>
+</ol>
+After n iterations: lower half = <b>Quotient</b>, upper half = <b>Remainder</b>.
+</div>
+
+<p><b>Worked example: A=13 (dividend), B=6 (divisor), n=4 bits</b> (Fall 2025, Q3)</p>
+<table>
+<tr><th>Step</th><th>After shift-left (U|L)</th><th>U − Divisor</th><th>Result</th><th>Final (U|L)</th></tr>
+<tr><td>1</td><td>0001|1010</td><td>1−6=−5</td><td>negative → restore, bit=0</td><td>0001|1010</td></tr>
+<tr><td>2</td><td>0011|0100</td><td>3−6=−3</td><td>negative → restore, bit=0</td><td>0011|0100</td></tr>
+<tr><td>3</td><td>0110|1000</td><td>6−6=0</td><td>non-negative → keep, bit=1</td><td>0000|1001</td></tr>
+<tr><td>4</td><td>0001|0010</td><td>1−6=−5</td><td>negative → restore, bit=0</td><td>0001|0010</td></tr>
+</table>
+<p>Final: Quotient (lower) = 0010₂ = <b>2</b>, Remainder (upper) = 0001₂ = <b>1</b>. Check: 13 ÷ 6 = 2 remainder 1 ✓</p>
+<div class="pitfall"><b>Pitfall:</b> "restore" means you DISCARD the negative subtraction result and keep the upper half exactly as it was right after the shift (before you subtracted) — students often mistakenly add the divisor back to the negative result expecting a different number, but that's mathematically the same as just keeping the pre-subtraction value.</div>
+
+<h3>D) Register width for chained multiplications</h3>
+<p>(Summer 2025, Q3-b) P = A×B×C, where A is 9 bits, B is 14 bits, and C is <i>defined as</i> C = A×B.</p>
+<div class="formula">
+Width(C) = width(A) + width(B) = 9 + 14 = 23 bits<br>
+Since C = A×B, algebraically P = A×B×C = C×C = C²<br>
+Width needed to hold C×C = 23 + 23 = <b>46 bits</b>
+</div>
+<div class="trick"><b>Trick:</b> A general n-bit × m-bit product always needs at most n+m bits. When a value is reused as both a factor and defined via a prior product (as C is here), substitute algebraically first (P=C²) — it reveals the true, larger bit-width requirement (46, not 9+14+23).</div>
+
+<hr>
+
+<h2 id="checklist">6. Exam-Day Checklist</h2>
+<div class="card checklist">
+<ul>
+<li>☐ <b>Q1:</b> Identify the mode first — IC/CPI table only, table + mismatched total (affected/unaffected), or straight percentages (Amdahl's Law). Average CPI = total cycles ÷ total IC, never a simple average.</li>
+<li>☐ <b>Q2a:</b> No mult/div in the ISA — use <code>sll</code> for ×(power of 2), <code>andi</code> for %(power of 2), <code>nor $t,$s,$zero</code> for NOT. Check function-call argument order is positional, not by variable name similarity. Branch on the opposite condition to jump out/away.</li>
+<li>☐ <b>Q2b:</b> rd = destination (not rt) for normal R-type; shift instructions have rs=0; jr is R-type; beq offset = (target−(PC+4))/4; jump address = target/4.</li>
+<li>☐ <b>Q2c:</b> Register field width = ⌈log₂(#registers)⌉ first, then subtract from total bits to find what's left for immediate/address. shamt is always a fixed 5 bits. Always check whether a given constant actually fits in the computed field width.</li>
+<li>☐ <b>Q3:</b> Confirm which multiplication algorithm is asked — "the multiplication algorithm" (basic, 2n-bit multiplicand widens) vs "optimized multiplication algorithm" (n-bit ALU, combined shift register). Draw the step table — partial marks are given per correct row even if the final answer has an arithmetic slip.</li>
+<li>☐ Always verify your final numeric answer against the actual multiplication/division (e.g. 9×8=72) before moving on — a wrong final digit after a correct method usually still loses marks.</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

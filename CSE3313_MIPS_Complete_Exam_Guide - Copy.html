@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSE 3313 — Complete MIPS Exam Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --border: #2a2d3e;
+    --accent: #f97316;
+    --accent2: #3b82f6;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #1e0a3c 0%, #0f1117 40%, #0a1a2e 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 48px 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: 'MIPS';
+    position: absolute; right: 40px; top: 20px;
+    font-size: 140px; font-weight: 800;
+    color: rgba(249,115,22,0.06); font-family: 'JetBrains Mono', monospace;
+    user-select: none;
+  }
+  .hero h1 { font-size: 2.4rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 1rem; }
+  .badge-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .badge {
+    padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    background: rgba(249,115,22,0.15); color: var(--accent); border: 1px solid var(--accent);
+  }
+  .badge.blue { background: rgba(59,130,246,0.15); color: var(--accent2); border-color: var(--accent2); }
+  .badge.green { background: rgba(16,185,129,0.15); color: var(--accent3); border-color: var(--accent3); }
+
+  /* TOC */
+  .toc {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px 28px; margin: 30px 40px;
+  }
+  .toc h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 16px; }
+  .toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .toc a {
+    color: var(--muted); text-decoration: none; font-size: 13px;
+    padding: 6px 10px; border-radius: 6px; display: block;
+    transition: all 0.2s; border: 1px solid transparent;
+  }
+  .toc a:hover { color: var(--text); background: var(--border); border-color: var(--border); }
+  .toc a span { color: var(--accent); margin-right: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+  /* MAIN LAYOUT */
+  main { padding: 0 40px 60px; }
+
+  /* SECTION */
+  .section {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 2px solid var(--border);
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+  }
+  .section-num {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent); color: #000;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; flex-shrink: 0;
+  }
+  .section-num.blue { background: var(--accent2); }
+  .section-num.green { background: var(--accent3); }
+  .section-num.yellow { background: var(--accent4); color: #000; }
+  .section-num.red { background: var(--danger); }
+  .section h2 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+  .section h3 { font-size: 1.1rem; font-weight: 700; color: var(--accent2); margin: 24px 0 10px; }
+  .section h4 { font-size: 0.95rem; font-weight: 600; color: var(--accent4); margin: 18px 0 8px; }
+
+  /* BOXES */
+  .box {
+    border-radius: 10px; padding: 18px 22px; margin: 14px 0;
+    border-left: 4px solid;
+  }
+  .box.theory { background: rgba(59,130,246,0.08); border-color: var(--accent2); }
+  .box.formula { background: rgba(249,115,22,0.08); border-color: var(--accent); }
+  .box.example { background: rgba(16,185,129,0.08); border-color: var(--accent3); }
+  .box.pitfall { background: rgba(239,68,68,0.08); border-color: var(--danger); }
+  .box.note { background: rgba(245,158,11,0.08); border-color: var(--accent4); }
+  .box-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .box.theory .box-label { color: var(--accent2); }
+  .box.formula .box-label { color: var(--accent); }
+  .box.example .box-label { color: var(--accent3); }
+  .box.pitfall .box-label { color: var(--danger); }
+  .box.note .box-label { color: var(--accent4); }
+
+  /* CODE */
+  code, pre {
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .code-block {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px 20px; margin: 12px 0;
+    overflow-x: auto; font-size: 13px; line-height: 1.8;
+  }
+  .code-block .cm { color: #6b7280; font-style: italic; }
+  .code-block .kw { color: #f97316; font-weight: 700; }
+  .code-block .reg { color: #60a5fa; }
+  .code-block .num { color: #34d399; }
+  .code-block .lbl { color: #fbbf24; font-weight: 600; }
+  .code-block .op { color: #c084fc; font-weight: 600; }
+  .code-block .str { color: #f87171; }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+  th {
+    background: var(--border); color: var(--text);
+    padding: 10px 14px; text-align: left; font-weight: 600;
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); color: var(--text); }
+  td code { color: var(--accent3); font-size: 12px; }
+  td strong { color: var(--text); }
+  .table-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 14px 0; }
+
+  /* SOLVED EXAM CARD */
+  .exam-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px 26px; margin: 20px 0;
+  }
+  .exam-card-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .exam-tag {
+    padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    background: rgba(249,115,22,0.2); color: var(--accent);
+  }
+  .exam-tag.spring { background: rgba(16,185,129,0.2); color: var(--accent3); }
+  .exam-tag.fall { background: rgba(59,130,246,0.2); color: var(--accent2); }
+  .exam-tag.summer { background: rgba(245,158,11,0.2); color: var(--accent4); }
+  .exam-card-header h4 { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+  .marks { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+  /* STEP LIST */
+  .steps { counter-reset: step; list-style: none; }
+  .steps li {
+    counter-increment: step; padding: 10px 14px 10px 48px;
+    position: relative; margin: 6px 0;
+    background: rgba(255,255,255,0.02); border-radius: 8px;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute; left: 14px; top: 10px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: #000;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+  }
+
+  /* PITFALL LIST */
+  .pitfall-list { list-style: none; }
+  .pitfall-list li {
+    padding: 10px 14px 10px 40px; position: relative;
+    margin: 6px 0; border-radius: 8px;
+    background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.15);
+  }
+  .pitfall-list li::before {
+    content: '⚠'; position: absolute; left: 12px; top: 10px;
+    font-size: 14px;
+  }
+
+  /* QUICK REF GRID */
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 14px 0; }
+  .ref-item {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+  }
+  .ref-item .ri-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .ref-item .ri-val { font-family: 'JetBrains Mono', monospace; color: var(--accent3); font-size: 13px; font-weight: 600; }
+
+  /* MACHINE CODE TABLE */
+  .mc-table th:first-child { width: 80px; }
+  .mc-hex { font-family: 'JetBrains Mono'; color: var(--accent); font-weight: 700; }
+  .mc-bin { font-family: 'JetBrains Mono'; font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+
+  /* INLINE CODE */
+  p code, li code, td code {
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px; padding: 1px 6px;
+    font-size: 12px;
+  }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* HIGHLIGHT */
+  .hl-orange { color: var(--accent); font-weight: 700; }
+  .hl-blue { color: var(--accent2); font-weight: 700; }
+  .hl-green { color: var(--accent3); font-weight: 700; }
+  .hl-yellow { color: var(--accent4); font-weight: 700; }
+  .hl-red { color: var(--danger); font-weight: 700; }
+
+  p { margin-bottom: 10px; }
+  ul { padding-left: 20px; }
+  ul li { margin: 4px 0; color: var(--muted); }
+  ul li strong { color: var(--text); }
+
+  /* ALGO TABLE */
+  .algo-table th { background: rgba(249,115,22,0.2); color: var(--accent); text-align: center; }
+  .algo-table td { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .algo-table tr.add-row td { background: rgba(16,185,129,0.1); color: var(--accent3); }
+  .algo-table tr.result-row td { background: rgba(249,115,22,0.15); color: var(--accent); font-weight: 700; }
+
+  @media (max-width: 700px) {
+    .hero, main { padding-left: 18px; padding-right: 18px; }
+    .toc { margin-left: 18px; margin-right: 18px; }
+    .hero h1 { font-size: 1.6rem; }
+    .hero::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>CSE 3313 — <span>Complete MIPS Exam Guide</span></h1>
+  <p>United International University · Computer Architecture · Full marks preparation from lecture slides only</p>
+  <div class="badge-row">
+    <span class="badge">Spring 2026 Solved</span>
+    <span class="badge blue">Fall 2025 Solved</span>
+    <span class="badge green">Summer 2025 Solved</span>
+    <span class="badge">C → MIPS</span>
+    <span class="badge blue">Machine Code</span>
+    <span class="badge green">Multiplication &amp; Division</span>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <div class="toc-grid">
+    <a href="#s1"><span>01</span> Performance Metrics &amp; CPI</a>
+    <a href="#s2"><span>02</span> MIPS Instruction Formats</a>
+    <a href="#s3"><span>03</span> C to MIPS: All Patterns</a>
+    <a href="#s4"><span>04</span> MIPS → Machine Code</a>
+    <a href="#s5"><span>05</span> Register/Memory Field Size</a>
+    <a href="#s6"><span>06</span> Multiplication Algorithm</a>
+    <a href="#s7"><span>07</span> Division Algorithm</a>
+    <a href="#s8"><span>08</span> All Solved Exam Questions</a>
+    <a href="#s9"><span>09</span> Common Pitfalls (Must Read!)</a>
+    <a href="#s10"><span>10</span> Quick Reference Tables</a>
+  </div>
+</div>
+
+<main>
+
+<!-- ===== SECTION 1: PERFORMANCE ===== -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <h2>Performance Metrics &amp; CPI</h2>
+  </div>
+
+  <div class="box theory">
+    <div class="box-label">Core Formulas</div>
+    <p><strong>Clock Cycles</strong> = Σ (Instruction Count<sub>i</sub> × CPI<sub>i</sub>)</p>
+    <p><strong>Execution Time</strong> = Total Clock Cycles / Clock Frequency = Cycles × Clock Period</p>
+    <p><strong>Average CPI</strong> = Total Cycles / Total Instruction Count</p>
+    <p><strong>Speedup</strong> = Old Execution Time / New Execution Time</p>
+  </div>
+
+  <h3>Amdahl's Law (Improvement Factor)</h3>
+  <div class="box formula">
+    <div class="box-label">Amdahl's Law</div>
+    <p>When a fraction <em>f</em> of execution time is improved by factor <em>k</em>:</p>
+    <p><strong>Speedup = 1 / [ (1 − f) + f/k ]</strong></p>
+    <p>Equivalently: New Time = Old Time × [ (1 − f) + f/k ]</p>
+    <p><em>f</em> = fraction of EXECUTION TIME (not instruction count) that benefits from improvement.</p>
+  </div>
+
+  <h3>Affected vs Unaffected Time (Fall 2025 style)</h3>
+  <div class="box theory">
+    <div class="box-label">Concept</div>
+    <p>If a program "completes in X ns total" but CPU execution time (from CPI table) = Y ns, then:</p>
+    <p><strong>Affected time</strong> = CPU execution time = Y ns (calculated from CPI)</p>
+    <p><strong>Unaffected time</strong> = X − Y ns (I/O, overhead, etc.)</p>
+  </div>
+
+  <!-- SOLVED: Spring 2026 Q1 -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag spring">Spring 2026 – Q1 (Full Solution)</span>
+      <span class="marks">[2+4+4 marks]</span>
+    </div>
+    <p><strong>Given:</strong> Processor P with classes A (CPI=2), B (CPI=1), C (CPI=3). Clock = 2 GHz.</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Program</th><th>A (IC)</th><th>B (IC)</th><th>C (IC)</th></tr>
+        <tr><td>P</td><td>100</td><td>110</td><td>116</td></tr>
+        <tr><td>Q</td><td>80</td><td>120</td><td>195</td></tr>
+      </table>
+    </div>
+
+    <h4>Part (a) — Which class contributes most delay? [2 marks]</h4>
+    <div class="code-block">
+<span class="cm">// Compute cycles contributed by each class for Program P:</span>
+Class A: 100 × 2 = <span class="num">200</span> cycles
+Class B: 110 × 1 = <span class="num">110</span> cycles
+Class C: 116 × 3 = <span class="num">348</span> cycles   ← HIGHEST
+Total     =         <span class="num">658</span> cycles
+    </div>
+    <div class="box example">
+      <div class="box-label">Answer</div>
+      <p><strong>Class C contributes the most delay</strong> with 348 cycles (52.9% of total).</p>
+    </div>
+
+    <h4>Part (b) — If C improved 3×, find speedup of P. [4 marks]</h4>
+    <div class="code-block">
+Old total cycles = 658
+New CPI of C after 3× improvement = 3/3 = 1
+New cycles for C = 116 × 1 = <span class="num">116</span>
+New total = 200 + 110 + 116 = <span class="num">426</span> cycles
+
+Speedup = Old / New = 658 / 426 = <span class="num">1.545</span>
+
+<span class="cm">// Amdahl's verification:</span>
+f = 348/658 = 0.529,  k = 3
+Speedup = 1 / [(1−0.529) + 0.529/3] = 1/[0.471+0.176] = 1/0.647 = <span class="num">1.545</span> ✓
+    </div>
+
+    <h4>Part (c) — Q must achieve average CPI of P. Find IC for class C in Q. [4 marks]</h4>
+    <div class="code-block">
+<span class="cm">// Step 1: Find average CPI of P</span>
+Total IC of P = 100 + 110 + 116 = 326
+Average CPI of P = 658 / 326 = <span class="num">2.018</span>
+
+<span class="cm">// Step 2: Set up equation for Q (let C_Q = unknown IC for class C)</span>
+Q total cycles  = 80×2 + 120×1 + C_Q×3 = 160 + 120 + 3·C_Q = 280 + 3·C_Q
+Q total IC      = 80 + 120 + C_Q = 200 + C_Q
+
+<span class="cm">// Step 3: Set Q's average CPI equal to P's</span>
+(280 + 3·C_Q) / (200 + C_Q) = 658 / 326
+
+<span class="cm">// Step 4: Cross multiply</span>
+326 × (280 + 3·C_Q) = 658 × (200 + C_Q)
+91280 + 978·C_Q = 131600 + 658·C_Q
+320·C_Q = 40320
+C_Q = <span class="num">126</span>
+    </div>
+    <div class="box example">
+      <div class="box-label">Answer</div>
+      <p>Q needs <strong>126 instructions</strong> for class C to achieve the same average CPI as P.</p>
+    </div>
+  </div>
+
+  <!-- SOLVED: Fall 2025 Q1 -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag fall">Fall 2025 – Q1 (Full Solution)</span>
+      <span class="marks">[4+3+3 marks]</span>
+    </div>
+    <p><strong>Given:</strong> R-type (IC=10, CPI=3), I-type (IC=5, CPI=6), J-type (IC=4, CPI=2). Clock=2 GHz. Program completes in 50 ns total.</p>
+
+    <h4>Part (a) — Affected and unaffected time. [4 marks]</h4>
+    <div class="code-block">
+R-type cycles: 10 × 3 = <span class="num">30</span>
+I-type cycles: 5  × 6 = <span class="num">30</span>
+J-type cycles: 4  × 2 = <span class="num">8</span>
+Total cycles        = <span class="num">68</span>
+
+Affected time (CPU) = 68 / (2×10⁹) = <span class="num">34 ns</span>
+Unaffected time     = 50 − 34 = <span class="num">16 ns</span>
+    </div>
+
+    <h4>Part (b) — Computer B must run P in half the time. Find B's clock. [3 marks]</h4>
+    <div class="code-block">
+B's execution time = 50 / 2 = <span class="num">25 ns</span>  (half of A's total time)
+Same ISA → same total cycles = 68
+Clock_B = 68 cycles / 25 ns = 68 / (25×10⁻⁹) = <span class="num">2.72 GHz</span>
+    </div>
+
+    <h4>Part (c) — If R-type improved 2×, find improvement factor. [3 marks]</h4>
+    <div class="code-block">
+Fraction of execution time spent on R-type:
+f = 30 cycles / 68 cycles = 0.441
+
+Improvement factor (Amdahl's Law), k=2:
+Speedup = 1 / [(1 − 0.441) + 0.441/2]
+        = 1 / [0.559 + 0.221]
+        = 1 / 0.780 = <span class="num">1.282×</span>
+    </div>
+  </div>
+
+  <!-- SOLVED: Summer 2025 Q1 -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag summer">Summer 2025 – Q1 (Full Solution)</span>
+      <span class="marks">[2+2+6 marks]</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Instruction</th><th>addi</th><th>add</th><th>beq</th><th>bne</th><th>slt</th><th>sll</th><th>and</th><th>j</th></tr>
+        <tr><td>Count</td><td>4</td><td>4</td><td>2</td><td>1</td><td>2</td><td>2</td><td>3</td><td>2</td></tr>
+        <tr><td>CPI</td><td>2</td><td>1</td><td>4</td><td>4</td><td>3</td><td>4</td><td>2</td><td>8</td></tr>
+      </table>
+    </div>
+    <p>Clock = 2 GHz. Program "requires 50 ns to complete" (total time), but Q(i) asks CPU execution time from the CPI table.</p>
+
+    <h4>Part (i) — Execution time. [2 marks]</h4>
+    <div class="code-block">
+addi: 4×2= 8  |  add: 4×1= 4  |  beq: 2×4= 8  |  bne: 1×4= 4
+slt:  2×3= 6  |  sll: 2×4= 8  |  and: 3×2= 6  |  j:   2×8=16
+
+Total cycles = 8+4+8+4+6+8+6+16 = <span class="num">60 cycles</span>
+Execution time = 60 / (2×10⁹) = <span class="num">30 ns</span>
+    </div>
+
+    <h4>Part (ii) — Computer B (10 GHz) runs P 2× faster. Find average CPI of B. [2 marks]</h4>
+    <div class="code-block">
+B's execution time = 30 ns / 2 = <span class="num">15 ns</span>
+Total IC of P = 4+4+2+1+2+2+3+2 = <span class="num">20 instructions</span>
+B's total cycles = 15×10⁻⁹ × 10×10⁹ = <span class="num">150 cycles</span>
+Average CPI of B = 150 / 20 = <span class="num">7.5</span>
+    </div>
+
+    <h4>Part (iii) — Arithmetic unit takes 65%, Logical 25%, Branch 10%. Improve Arithmetic 2×. [6 marks]</h4>
+    <div class="code-block">
+Using Amdahl's Law with f = 0.65, k = 2:
+Speedup = 1 / [(1 − 0.65) + 0.65/2]
+        = 1 / [0.35 + 0.325]
+        = 1 / 0.675
+        = <span class="num">1.481×</span>
+
+<span class="cm">// Verification with actual times:</span>
+Arithmetic time = 65% × 30 ns = 19.5 ns → improved to 9.75 ns
+Logical time    = 25% × 30 ns = 7.5 ns  → unchanged
+Branch time     = 10% × 30 ns = 3.0 ns  → unchanged
+New total = 9.75 + 7.5 + 3.0 = 20.25 ns
+Improvement = 30 / 20.25 = <span class="num">1.481×</span> ✓
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 2: MIPS FORMATS ===== -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <div class="section-num blue">02</div>
+    <h2>MIPS Instruction Formats</h2>
+  </div>
+
+  <h3>Three Instruction Types</h3>
+
+  <div class="box theory">
+    <div class="box-label">R-Type (Register operations)</div>
+    <p>Used for: <code>add, sub, and, or, nor, slt, sll, srl, jr</code></p>
+    <div class="code-block">
+| opcode(6) | rs(5) | rt(5) | rd(5) | shamt(5) | funct(6) |
+    </div>
+    <ul>
+      <li><strong>opcode</strong> = always 0 for R-type</li>
+      <li><strong>rs</strong> = first source register</li>
+      <li><strong>rt</strong> = second source register</li>
+      <li><strong>rd</strong> = destination register</li>
+      <li><strong>shamt</strong> = shift amount (0 for non-shift instructions)</li>
+      <li><strong>funct</strong> = specifies exact operation</li>
+    </ul>
+  </div>
+
+  <div class="box theory">
+    <div class="box-label">I-Type (Immediate operations)</div>
+    <p>Used for: <code>lw, sw, beq, bne, addi, andi, ori</code></p>
+    <div class="code-block">
+| opcode(6) | rs(5) | rt(5) | immediate(16) |
+    </div>
+    <ul>
+      <li><strong>rs</strong> = source register (or base for lw/sw)</li>
+      <li><strong>rt</strong> = destination (lw/addi) or source (sw/branch compare)</li>
+      <li><strong>immediate</strong> = signed 16-bit constant or branch offset</li>
+    </ul>
+  </div>
+
+  <div class="box theory">
+    <div class="box-label">J-Type (Jump)</div>
+    <p>Used for: <code>j, jal</code></p>
+    <div class="code-block">
+| opcode(6) | target_address(26) |
+    </div>
+    <p>Target address = instruction address / 4 (word address)</p>
+  </div>
+
+  <h3>Complete Opcode/Funct Table</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Instruction</th><th>Type</th><th>Opcode</th><th>Funct</th><th>Register#</th></tr>
+      <tr><td><code>add</code></td><td>R</td><td>0</td><td>32</td><td>—</td></tr>
+      <tr><td><code>sub</code></td><td>R</td><td>0</td><td>34</td><td>—</td></tr>
+      <tr><td><code>and</code></td><td>R</td><td>0</td><td>36</td><td>—</td></tr>
+      <tr><td><code>or</code></td><td>R</td><td>0</td><td>37</td><td>—</td></tr>
+      <tr><td><code>nor</code></td><td>R</td><td>0</td><td>39</td><td>—</td></tr>
+      <tr><td><code>slt</code></td><td>R</td><td>0</td><td>42</td><td>—</td></tr>
+      <tr><td><code>sll</code></td><td>R</td><td>0</td><td>0</td><td>—</td></tr>
+      <tr><td><code>srl</code></td><td>R</td><td>0</td><td>2</td><td>—</td></tr>
+      <tr><td><code>jr</code></td><td>R</td><td>0</td><td>8</td><td>—</td></tr>
+      <tr><td><code>lw</code></td><td>I</td><td>35</td><td>—</td><td>—</td></tr>
+      <tr><td><code>sw</code></td><td>I</td><td>43</td><td>—</td><td>—</td></tr>
+      <tr><td><code>beq</code></td><td>I</td><td>4</td><td>—</td><td>—</td></tr>
+      <tr><td><code>bne</code></td><td>I</td><td>5</td><td>—</td><td>—</td></tr>
+      <tr><td><code>addi</code></td><td>I</td><td>8</td><td>—</td><td>—</td></tr>
+      <tr><td><code>andi</code></td><td>I</td><td>12</td><td>—</td><td>—</td></tr>
+      <tr><td><code>ori</code></td><td>I</td><td>13</td><td>—</td><td>—</td></tr>
+      <tr><td><code>j</code></td><td>J</td><td>2</td><td>—</td><td>—</td></tr>
+      <tr><td><code>jal</code></td><td>J</td><td>3</td><td>—</td><td>—</td></tr>
+    </table>
+  </div>
+
+  <h3>MIPS Register Numbers</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Name</th><th>Number</th><th>Name</th><th>Number</th></tr>
+      <tr><td><code>$zero</code></td><td>0</td><td><code>$t0–$t7</code></td><td>8–15</td></tr>
+      <tr><td><code>$at</code></td><td>1</td><td><code>$s0–$s7</code></td><td>16–23</td></tr>
+      <tr><td><code>$v0, $v1</code></td><td>2, 3</td><td><code>$t8, $t9</code></td><td>24, 25</td></tr>
+      <tr><td><code>$a0–$a3</code></td><td>4–7</td><td><code>$sp</code></td><td>29</td></tr>
+      <tr><td><code>$gp</code></td><td>28</td><td><code>$ra</code></td><td>31</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== SECTION 3: C TO MIPS ===== -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <div class="section-num green">03</div>
+    <h2>C to MIPS Assembly — All Patterns</h2>
+  </div>
+
+  <h3>Pattern 1: Loading a Constant</h3>
+  <div class="box formula">
+    <div class="box-label">Formula</div>
+    <p><code>int a = 25;</code> → <code>addi $t0, $zero, 25</code></p>
+    <p>Always add to <code>$zero</code> to load an integer constant into a register.</p>
+  </div>
+
+  <h3>Pattern 2: Arithmetic</h3>
+  <div class="code-block">
+<span class="cm">// a + b  →</span> <span class="op">add</span>  <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="reg">$rt</span>
+<span class="cm">// a - b  →</span> <span class="op">sub</span>  <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="reg">$rt</span>
+<span class="cm">// a + 5  →</span> <span class="op">addi</span> <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="num">5</span>
+  </div>
+
+  <h3>Pattern 3: Logical Operations</h3>
+  <div class="code-block">
+<span class="cm">// a &amp; b   →</span> <span class="op">and</span>  <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="reg">$rt</span>
+<span class="cm">// a | b   →</span> <span class="op">or</span>   <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="reg">$rt</span>
+<span class="cm">// ~(a|b)  →</span> <span class="op">nor</span>  <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="reg">$rt</span>  <span class="cm">// SINGLE instruction!</span>
+<span class="cm">// ~a      →</span> <span class="op">nor</span>  <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="reg">$zero</span> <span class="cm">// NOR with zero = NOT</span>
+<span class="cm">// a &amp; 5   →</span> <span class="op">andi</span> <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="num">5</span>
+<span class="cm">// a | 5   →</span> <span class="op">ori</span>  <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="num">5</span>
+  </div>
+  <div class="box note">
+    <div class="box-label">Key Insight from Slides</div>
+    <p>There is NO direct NOT instruction in MIPS. Use: <code>nor $rd, $rs, $zero</code></p>
+    <p>Because: NOR(x, 0) = ~(x | 0) = ~x ✓</p>
+    <p>Also: <code>~(a | b)</code> is directly <code>nor $rd, $ra, $rb</code> — one instruction!</p>
+    <p>For <code>~(a | 5)</code>: first <code>ori $t, $a, 5</code> then <code>nor $rd, $t, $zero</code></p>
+  </div>
+
+  <h3>Pattern 4: Shift Operations</h3>
+  <div class="code-block">
+<span class="cm">// a &lt;&lt; 2  →</span> <span class="op">sll</span> <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="num">2</span>   <span class="cm">// shift left = multiply by 2^n</span>
+<span class="cm">// a &gt;&gt; 1  →</span> <span class="op">srl</span> <span class="reg">$rd</span>, <span class="reg">$rs</span>, <span class="num">1</span>   <span class="cm">// shift right = divide by 2^n</span>
+  </div>
+
+  <h3>Pattern 5: Modulus (Powers of 2 ONLY!)</h3>
+  <div class="box formula">
+    <div class="box-label">Formula — from lecture slides</div>
+    <p><strong>a % 2<sup>n</sup>  =  a − ( (a &gt;&gt; n) &lt;&lt; n )</strong></p>
+    <p>Example: <code>b = a % 16</code> (16 = 2<sup>4</sup>, n=4):</p>
+  </div>
+  <div class="code-block">
+<span class="op">srl</span> <span class="reg">$t4</span>, <span class="reg">$a</span>, <span class="num">4</span>       <span class="cm">// t4 = a &gt;&gt; 4</span>
+<span class="op">sll</span> <span class="reg">$t4</span>, <span class="reg">$t4</span>, <span class="num">4</span>     <span class="cm">// t4 = (a&gt;&gt;4) &lt;&lt; 4</span>
+<span class="op">sub</span> <span class="reg">$b</span>,  <span class="reg">$a</span>, <span class="reg">$t4</span>     <span class="cm">// b = a − t4  ← use ORIGINAL $a, NOT $t4!</span>
+  </div>
+  <div class="box pitfall">
+    <div class="box-label">⚠ Pitfall — Slide Typo!</div>
+    <p>The slide shows <code>sub $s1, $t0, $t1</code> but this is WRONG. The correct instruction is <code>sub $s1, $s0, $t1</code> where <code>$s0</code> is the original variable <em>a</em>. Always subtract from the ORIGINAL value, not from (a&gt;&gt;n).</p>
+  </div>
+
+  <h3>Pattern 6: Array Access (Byte-Addressable Memory!)</h3>
+  <div class="box theory">
+    <div class="box-label">Rule</div>
+    <p>In MIPS, memory is byte-addressable. Each <code>int</code> = 4 bytes. So:</p>
+    <p><strong>byte offset = array_index × 4</strong></p>
+    <p>To access <code>arr[i]</code>: offset = i × 4 = i shifted left by 2 (<code>sll $off, $i, 2</code>)</p>
+    <p>To access <code>arr[i*2]</code>: index = i×2, byte offset = i×2×4 = i×8 = i shifted left by 3 (<code>sll $off, $i, 3</code>)</p>
+  </div>
+  <div class="code-block">
+<span class="cm">// Load arr[i] into $t0 (arr base in $a2, i in $a0)</span>
+<span class="op">sll</span>  <span class="reg">$t1</span>, <span class="reg">$a0</span>, <span class="num">2</span>        <span class="cm">// t1 = i * 4 (byte offset)</span>
+<span class="op">add</span>  <span class="reg">$t2</span>, <span class="reg">$a2</span>, <span class="reg">$t1</span>      <span class="cm">// t2 = base address + offset</span>
+<span class="op">lw</span>   <span class="reg">$t0</span>, <span class="num">0</span>(<span class="reg">$t2</span>)         <span class="cm">// t0 = arr[i]</span>
+
+<span class="cm">// Store $t0 into arr[i]</span>
+<span class="op">sll</span>  <span class="reg">$t1</span>, <span class="reg">$a0</span>, <span class="num">2</span>
+<span class="op">add</span>  <span class="reg">$t2</span>, <span class="reg">$a2</span>, <span class="reg">$t1</span>
+<span class="op">sw</span>   <span class="reg">$t0</span>, <span class="num">0</span>(<span class="reg">$t2</span>)          <span class="cm">// arr[i] = t0</span>
+
+<span class="cm">// Access arr[i*2]  →  byte offset = i*8</span>
+<span class="op">sll</span>  <span class="reg">$t1</span>, <span class="reg">$a0</span>, <span class="num">3</span>          <span class="cm">// t1 = i * 8</span>
+<span class="op">add</span>  <span class="reg">$t2</span>, <span class="reg">$a2</span>, <span class="reg">$t1</span>
+<span class="op">sw</span>   <span class="reg">$result</span>, <span class="num">0</span>(<span class="reg">$t2</span>)
+  </div>
+
+  <h3>Pattern 7: If-Else</h3>
+  <div class="box theory">
+    <div class="box-label">Logic</div>
+    <p>MIPS only has <code>slt</code> (set if less than). To check any condition:</p>
+    <ul>
+      <li><strong>c &lt; d</strong>: <code>slt $t, $c, $d</code> → $t=1 if c&lt;d</li>
+      <li><strong>c &gt; d</strong>: <code>slt $t, $d, $c</code> → $t=1 if d&lt;c (swap!)</li>
+      <li><strong>c &gt;= d</strong>: <code>slt $t, $c, $d</code> → if $t==0, then c&gt;=d</li>
+      <li><strong>c &lt;= d</strong>: <code>slt $t, $d, $c</code> → if $t==0, then c&lt;=d (swap!)</li>
+    </ul>
+  </div>
+  <div class="code-block">
+<span class="cm">// if (c &gt;= d) { ... } else { ... }</span>
+<span class="op">slt</span>  <span class="reg">$t4</span>, <span class="reg">$c</span>, <span class="reg">$d</span>       <span class="cm">// t4 = (c &lt; d)?</span>
+<span class="op">beq</span>  <span class="reg">$t4</span>, <span class="reg">$zero</span>, <span class="lbl">IF_TRUE</span> <span class="cm">// if t4==0 → c&gt;=d → branch to IF block</span>
+<span class="lbl">ELSE:</span>
+    <span class="cm">// else block here</span>
+    <span class="op">j</span> <span class="lbl">END_IF</span>
+<span class="lbl">IF_TRUE:</span>
+    <span class="cm">// if block here</span>
+<span class="lbl">END_IF:</span>
+  </div>
+
+  <h3>Pattern 8: While / For Loop</h3>
+  <div class="code-block">
+<span class="cm">// while (b &gt;= a) { body; }</span>
+<span class="lbl">LOOP:</span>
+    <span class="op">slt</span>  <span class="reg">$t0</span>, <span class="reg">$b</span>, <span class="reg">$a</span>       <span class="cm">// t0 = (b &lt; a)?</span>
+    <span class="op">bne</span>  <span class="reg">$t0</span>, <span class="reg">$zero</span>, <span class="lbl">DONE</span>  <span class="cm">// if b&lt;a exit (b is NOT &gt;=a)</span>
+    <span class="cm">// ... body ...</span>
+    <span class="op">j</span>    <span class="lbl">LOOP</span>
+<span class="lbl">DONE:</span>
+
+<span class="cm">// for (i=0; i&lt;=n; i++) { body; }</span>
+    <span class="op">addi</span> <span class="reg">$i</span>, <span class="reg">$zero</span>, <span class="num">0</span>      <span class="cm">// i = 0</span>
+<span class="lbl">FOR:</span>
+    <span class="op">slt</span>  <span class="reg">$t0</span>, <span class="reg">$n</span>, <span class="reg">$i</span>        <span class="cm">// t0 = (n &lt; i)? i.e., i &gt; n?</span>
+    <span class="op">bne</span>  <span class="reg">$t0</span>, <span class="reg">$zero</span>, <span class="lbl">FOR_END</span><span class="cm">// exit if i &gt; n</span>
+    <span class="cm">// ... body ...</span>
+    <span class="op">addi</span> <span class="reg">$i</span>, <span class="reg">$i</span>, <span class="num">1</span>          <span class="cm">// i++</span>
+    <span class="op">j</span>    <span class="lbl">FOR</span>
+<span class="lbl">FOR_END:</span>
+  </div>
+
+  <h3>Pattern 9: Function Call (jal / jr)</h3>
+  <div class="code-block">
+<span class="cm">// Caller side:</span>
+<span class="op">add</span>  <span class="reg">$a0</span>, <span class="reg">$arg1</span>, <span class="reg">$zero</span>   <span class="cm">// first argument</span>
+<span class="op">add</span>  <span class="reg">$a1</span>, <span class="reg">$arg2</span>, <span class="reg">$zero</span>   <span class="cm">// second argument</span>
+<span class="op">jal</span>  <span class="lbl">myfunction</span>            <span class="cm">// call: saves return addr in $ra, jumps</span>
+<span class="op">add</span>  <span class="reg">$result</span>, <span class="reg">$v0</span>, <span class="reg">$zero</span> <span class="cm">// get return value from $v0</span>
+
+<span class="cm">// Callee (function body):</span>
+<span class="lbl">myfunction:</span>
+    <span class="cm">// ... use $a0, $a1, ... →  put return value in $v0</span>
+    <span class="op">sub</span>  <span class="reg">$v0</span>, <span class="reg">$a1</span>, <span class="reg">$a0</span>     <span class="cm">// e.g., return x - y</span>
+    <span class="op">jr</span>   <span class="reg">$ra</span>               <span class="cm">// return to caller</span>
+  </div>
+
+  <!-- SOLVED: Spring 2026 Q2(a) -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag spring">Spring 2026 – Q2(a) Full C-to-MIPS Solution</span>
+      <span class="marks">[7 marks]</span>
+    </div>
+    <div class="code-block">
+<span class="cm">// Original C Code:</span>
+int main() {
+    int a = 25, b = a % 16;
+    int c = ~(a | 5);
+    int d = ~b;
+    if (c &gt;= d) { int e = myfunction(c, d); }
+    else         { int e = myfunction(a, b); }
+}
+int myfunction(int y, int x) { return x - y; }
+    </div>
+    <div class="code-block">
+<span class="cm">// Register Assignments: a=$t0, b=$t1, c=$t2, d=$t3</span>
+<span class="cm">// Arguments: y=$a0, x=$a1 | Return: $v0</span>
+
+<span class="lbl">main:</span>
+    <span class="op">addi</span> <span class="reg">$t0</span>, <span class="reg">$zero</span>, <span class="num">25</span>    <span class="cm">// a = 25</span>
+
+    <span class="cm">// b = a % 16  (16 = 2^4, n=4)</span>
+    <span class="op">srl</span>  <span class="reg">$t4</span>, <span class="reg">$t0</span>, <span class="num">4</span>         <span class="cm">// t4 = a &gt;&gt; 4</span>
+    <span class="op">sll</span>  <span class="reg">$t4</span>, <span class="reg">$t4</span>, <span class="num">4</span>         <span class="cm">// t4 = (a&gt;&gt;4) &lt;&lt; 4</span>
+    <span class="op">sub</span>  <span class="reg">$t1</span>, <span class="reg">$t0</span>, <span class="reg">$t4</span>       <span class="cm">// b = a - t4</span>
+
+    <span class="cm">// c = ~(a | 5)</span>
+    <span class="op">ori</span>  <span class="reg">$t4</span>, <span class="reg">$t0</span>, <span class="num">5</span>          <span class="cm">// t4 = a | 5</span>
+    <span class="op">nor</span>  <span class="reg">$t2</span>, <span class="reg">$t4</span>, <span class="reg">$zero</span>     <span class="cm">// c = ~(a|5)</span>
+
+    <span class="cm">// d = ~b</span>
+    <span class="op">nor</span>  <span class="reg">$t3</span>, <span class="reg">$t1</span>, <span class="reg">$zero</span>     <span class="cm">// d = ~b</span>
+
+    <span class="cm">// if (c &gt;= d): NOT (c &lt; d)</span>
+    <span class="op">slt</span>  <span class="reg">$t4</span>, <span class="reg">$t2</span>, <span class="reg">$t3</span>       <span class="cm">// t4 = (c &lt; d)?</span>
+    <span class="op">beq</span>  <span class="reg">$t4</span>, <span class="reg">$zero</span>, <span class="lbl">IF_TRUE</span><span class="cm">// if c&gt;=d (t4==0) → jump to IF block</span>
+
+<span class="lbl">ELSE:</span>
+    <span class="op">add</span>  <span class="reg">$a0</span>, <span class="reg">$t0</span>, <span class="reg">$zero</span>    <span class="cm">// y = a</span>
+    <span class="op">add</span>  <span class="reg">$a1</span>, <span class="reg">$t1</span>, <span class="reg">$zero</span>    <span class="cm">// x = b</span>
+    <span class="op">jal</span>  <span class="lbl">myfunction</span>
+    <span class="op">add</span>  <span class="reg">$t5</span>, <span class="reg">$v0</span>, <span class="reg">$zero</span>    <span class="cm">// e = result</span>
+    <span class="op">j</span>    <span class="lbl">END</span>
+
+<span class="lbl">IF_TRUE:</span>
+    <span class="op">add</span>  <span class="reg">$a0</span>, <span class="reg">$t2</span>, <span class="reg">$zero</span>    <span class="cm">// y = c</span>
+    <span class="op">add</span>  <span class="reg">$a1</span>, <span class="reg">$t3</span>, <span class="reg">$zero</span>    <span class="cm">// x = d</span>
+    <span class="op">jal</span>  <span class="lbl">myfunction</span>
+    <span class="op">add</span>  <span class="reg">$t5</span>, <span class="reg">$v0</span>, <span class="reg">$zero</span>    <span class="cm">// e = result</span>
+
+<span class="lbl">END:</span>
+    <span class="op">jr</span>   <span class="reg">$ra</span>
+
+<span class="lbl">myfunction:</span>                    <span class="cm">// myfunction(y=$a0, x=$a1): return x-y</span>
+    <span class="op">sub</span>  <span class="reg">$v0</span>, <span class="reg">$a1</span>, <span class="reg">$a0</span>       <span class="cm">// $v0 = x - y</span>
+    <span class="op">jr</span>   <span class="reg">$ra</span>
+    </div>
+  </div>
+
+  <!-- SOLVED: Fall 2025 Q2(a) -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag fall">Fall 2025 – Q2(a) Full C-to-MIPS Solution</span>
+      <span class="marks">[8 marks]</span>
+    </div>
+    <div class="code-block">
+<span class="cm">// C Code: a=$a0, b=$a1, arr=$a2</span>
+int my_function(int a, int b, int arr[]) {
+    int sum = 0;   <span class="cm">// sum uninitialized in C; we initialize to 0</span>
+    while (b &gt;= a) {
+        sum += ~((arr[b] * 16) % 32);  <span class="cm">// * = "parenthesis error in exam, intended meaning"</span>
+        a++;
+    }
+    return sum;
+}
+    </div>
+    <div class="code-block">
+<span class="cm">// Registers: sum=$t0, arr[b] temp=$t4</span>
+<span class="lbl">my_function:</span>
+    <span class="op">add</span>  <span class="reg">$t0</span>, <span class="reg">$zero</span>, <span class="reg">$zero</span>  <span class="cm">// sum = 0</span>
+
+<span class="lbl">WHILE:</span>
+    <span class="op">slt</span>  <span class="reg">$t1</span>, <span class="reg">$a1</span>, <span class="reg">$a0</span>       <span class="cm">// t1 = (b &lt; a)?</span>
+    <span class="op">bne</span>  <span class="reg">$t1</span>, <span class="reg">$zero</span>, <span class="lbl">DONE</span>    <span class="cm">// exit if b &lt; a</span>
+
+    <span class="cm">// Load arr[b]: byte offset = b*4</span>
+    <span class="op">sll</span>  <span class="reg">$t2</span>, <span class="reg">$a1</span>, <span class="num">2</span>          <span class="cm">// t2 = b * 4</span>
+    <span class="op">add</span>  <span class="reg">$t3</span>, <span class="reg">$a2</span>, <span class="reg">$t2</span>        <span class="cm">// t3 = &arr[b]</span>
+    <span class="op">lw</span>   <span class="reg">$t4</span>, <span class="num">0</span>(<span class="reg">$t3</span>)           <span class="cm">// t4 = arr[b]</span>
+
+    <span class="cm">// arr[b] * 16 = arr[b] &lt;&lt; 4</span>
+    <span class="op">sll</span>  <span class="reg">$t5</span>, <span class="reg">$t4</span>, <span class="num">4</span>           <span class="cm">// t5 = arr[b]*16</span>
+
+    <span class="cm">// t5 % 32 = t5 - ((t5&gt;&gt;5)&lt;&lt;5)</span>
+    <span class="op">srl</span>  <span class="reg">$t6</span>, <span class="reg">$t5</span>, <span class="num">5</span>           <span class="cm">// t6 = t5 &gt;&gt; 5</span>
+    <span class="op">sll</span>  <span class="reg">$t6</span>, <span class="reg">$t6</span>, <span class="num">5</span>           <span class="cm">// t6 = (t5&gt;&gt;5)&lt;&lt;5</span>
+    <span class="op">sub</span>  <span class="reg">$t7</span>, <span class="reg">$t5</span>, <span class="reg">$t6</span>         <span class="cm">// t7 = t5 % 32</span>
+
+    <span class="cm">// ~t7</span>
+    <span class="op">nor</span>  <span class="reg">$t5</span>, <span class="reg">$t7</span>, <span class="reg">$zero</span>      <span class="cm">// t5 = ~t7</span>
+
+    <span class="cm">// sum += t5</span>
+    <span class="op">add</span>  <span class="reg">$t0</span>, <span class="reg">$t0</span>, <span class="reg">$t5</span>
+
+    <span class="op">addi</span> <span class="reg">$a0</span>, <span class="reg">$a0</span>, <span class="num">1</span>           <span class="cm">// a++</span>
+    <span class="op">j</span>    <span class="lbl">WHILE</span>
+
+<span class="lbl">DONE:</span>
+    <span class="op">add</span>  <span class="reg">$v0</span>, <span class="reg">$t0</span>, <span class="reg">$zero</span>      <span class="cm">// return sum</span>
+    <span class="op">jr</span>   <span class="reg">$ra</span>
+    </div>
+  </div>
+
+  <!-- SOLVED: Summer 2025 Q2(a) -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag summer">Summer 2025 – Q2(a) Full C-to-MIPS Solution</span>
+      <span class="marks">[8 marks]</span>
+    </div>
+    <div class="code-block">
+<span class="cm">// C Code: i=$a0, n=$a1, arr=$a2, a=$s0 (compiler-assigned)</span>
+int my_function(int i, int n, int arr[]) {
+    int a = 10;            <span class="cm">// a is in $s0</span>
+    for(i = 0; i &lt;= n; i++) {
+        arr[i*2] = ~(a &amp; n);
+    }
+    return a;
+}
+    </div>
+    <div class="code-block">
+<span class="lbl">my_function:</span>
+    <span class="op">addi</span> <span class="reg">$s0</span>, <span class="reg">$zero</span>, <span class="num">10</span>    <span class="cm">// a = 10</span>
+    <span class="op">addi</span> <span class="reg">$a0</span>, <span class="reg">$zero</span>, <span class="num">0</span>     <span class="cm">// i = 0 (loop init)</span>
+
+<span class="lbl">FOR:</span>
+    <span class="cm">// Condition: i &lt;= n  →  exit if n &lt; i</span>
+    <span class="op">slt</span>  <span class="reg">$t0</span>, <span class="reg">$a1</span>, <span class="reg">$a0</span>       <span class="cm">// t0 = (n &lt; i)?</span>
+    <span class="op">bne</span>  <span class="reg">$t0</span>, <span class="reg">$zero</span>, <span class="lbl">FOR_END</span><span class="cm">// exit if i &gt; n</span>
+
+    <span class="cm">// ~(a &amp; n)</span>
+    <span class="op">and</span>  <span class="reg">$t1</span>, <span class="reg">$s0</span>, <span class="reg">$a1</span>       <span class="cm">// t1 = a &amp; n</span>
+    <span class="op">nor</span>  <span class="reg">$t2</span>, <span class="reg">$t1</span>, <span class="reg">$zero</span>     <span class="cm">// t2 = ~(a &amp; n)</span>
+
+    <span class="cm">// arr[i*2]: index = i*2, byte offset = i*2*4 = i*8</span>
+    <span class="op">sll</span>  <span class="reg">$t3</span>, <span class="reg">$a0</span>, <span class="num">3</span>          <span class="cm">// t3 = i * 8</span>
+    <span class="op">add</span>  <span class="reg">$t4</span>, <span class="reg">$a2</span>, <span class="reg">$t3</span>        <span class="cm">// t4 = &arr[i*2]</span>
+    <span class="op">sw</span>   <span class="reg">$t2</span>, <span class="num">0</span>(<span class="reg">$t4</span>)           <span class="cm">// arr[i*2] = t2</span>
+
+    <span class="op">addi</span> <span class="reg">$a0</span>, <span class="reg">$a0</span>, <span class="num">1</span>           <span class="cm">// i++</span>
+    <span class="op">j</span>    <span class="lbl">FOR</span>
+
+<span class="lbl">FOR_END:</span>
+    <span class="op">add</span>  <span class="reg">$v0</span>, <span class="reg">$s0</span>, <span class="reg">$zero</span>     <span class="cm">// return a</span>
+    <span class="op">jr</span>   <span class="reg">$ra</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 4: MACHINE CODE ===== -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <div class="section-num yellow">04</div>
+    <h2>MIPS Assembly → Machine Code</h2>
+  </div>
+
+  <div class="box formula">
+    <div class="box-label">Step-by-Step Method</div>
+    <ol class="steps">
+      <li>Identify instruction type (R / I / J) from the opcode table.</li>
+      <li>Fill in the bit fields using register numbers and constants.</li>
+      <li>For <strong>branch offset</strong>: offset = (target_address − (PC+4)) / 4</li>
+      <li>For <strong>jump address</strong>: address = target_address / 4</li>
+      <li>Group the 32 bits into 8 groups of 4, convert each to hex.</li>
+    </ol>
+  </div>
+
+  <div class="box note">
+    <div class="box-label">Branch Offset Formula (Critical!)</div>
+    <p>The branch instruction reads PC+4 before branching, so:</p>
+    <p><strong>offset = (target_label_address − (branch_instruction_address + 4)) / 4</strong></p>
+    <p>Example: <code>beq</code> at address 108, target at 124: offset = (124 − 112)/4 = <strong>3</strong></p>
+  </div>
+
+  <!-- SOLVED: Spring 2026 Q2(b) -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag spring">Spring 2026 – Q2(b) Machine Code</span>
+      <span class="marks">[3 marks]</span>
+    </div>
+    <div class="code-block">
+100: LOOP
+104: slt  $t0, $s1, $s2
+108: beq  $t0, $zero, END   <span class="cm">// END at 124</span>
+112: lw   $t1, 32($s0)
+116: sll  $t2, $t1, 10
+120: j    LOOP              <span class="cm">// LOOP at 100</span>
+124: END
+128: add  $v0, $a0, $ra
+    </div>
+
+    <div class="table-wrap">
+      <table class="mc-table">
+        <tr><th>Addr</th><th>Instruction</th><th>Type</th><th>Fields</th><th class="mc-hex">Hex Code</th></tr>
+        <tr>
+          <td>104</td><td><code>slt $t0,$s1,$s2</code></td><td>R</td>
+          <td>op=0, rs=17, rt=18, rd=8, sh=0, fn=42<br><span class="mc-bin">000000 10001 10010 01000 00000 101010</span></td>
+          <td class="mc-hex">0x0232402A</td>
+        </tr>
+        <tr>
+          <td>108</td><td><code>beq $t0,$zero,END</code></td><td>I</td>
+          <td>op=4, rs=8, rt=0, offset=(124−112)/4=3<br><span class="mc-bin">000100 01000 00000 0000000000000011</span></td>
+          <td class="mc-hex">0x11000003</td>
+        </tr>
+        <tr>
+          <td>112</td><td><code>lw $t1,32($s0)</code></td><td>I</td>
+          <td>op=35, rs=16, rt=9, imm=32<br><span class="mc-bin">100011 10000 01001 0000000000100000</span></td>
+          <td class="mc-hex">0x8E090020</td>
+        </tr>
+        <tr>
+          <td>116</td><td><code>sll $t2,$t1,10</code></td><td>R</td>
+          <td>op=0, rs=0, rt=9, rd=10, sh=10, fn=0<br><span class="mc-bin">000000 00000 01001 01010 01010 000000</span></td>
+          <td class="mc-hex">0x00095280</td>
+        </tr>
+        <tr>
+          <td>120</td><td><code>j LOOP</code></td><td>J</td>
+          <td>op=2, addr=100/4=25<br><span class="mc-bin">000010 00000000000000000000011001</span></td>
+          <td class="mc-hex">0x08000019</td>
+        </tr>
+        <tr>
+          <td>128</td><td><code>add $v0,$a0,$ra</code></td><td>R</td>
+          <td>op=0, rs=4, rt=31, rd=2, sh=0, fn=32<br><span class="mc-bin">000000 00100 11111 00010 00000 100000</span></td>
+          <td class="mc-hex">0x009F1020</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- SOLVED: Fall 2025 Q2(b) -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag fall">Fall 2025 – Q2(b) Machine Code</span>
+      <span class="marks">[3 marks]</span>
+    </div>
+    <div class="code-block">
+100: my_function:
+104: bne  $s0, $t8, IF      <span class="cm">// IF at 120</span>
+108: sub  $t3, $s1, $s5
+112: ori  $t2, $t7, 42
+116: lw   $t1, 20($t2)
+120: IF:
+124: slt  $t1, $s2, $s5
+128: j    my_function        <span class="cm">// my_function at 100</span>
+    </div>
+    <div class="table-wrap">
+      <table class="mc-table">
+        <tr><th>Addr</th><th>Instruction</th><th>Type</th><th>Fields</th><th class="mc-hex">Hex Code</th></tr>
+        <tr>
+          <td>104</td><td><code>bne $s0,$t8,IF</code></td><td>I</td>
+          <td>op=5, rs=16, rt=24, offset=(120−108)/4=3<br><span class="mc-bin">000101 10000 11000 0000000000000011</span></td>
+          <td class="mc-hex">0x16180003</td>
+        </tr>
+        <tr>
+          <td>108</td><td><code>sub $t3,$s1,$s5</code></td><td>R</td>
+          <td>op=0, rs=17, rt=21, rd=11, sh=0, fn=34<br><span class="mc-bin">000000 10001 10101 01011 00000 100010</span></td>
+          <td class="mc-hex">0x02355822</td>
+        </tr>
+        <tr>
+          <td>112</td><td><code>ori $t2,$t7,42</code></td><td>I</td>
+          <td>op=13, rs=15, rt=10, imm=42<br><span class="mc-bin">001101 01111 01010 0000000000101010</span></td>
+          <td class="mc-hex">0x35EA002A</td>
+        </tr>
+        <tr>
+          <td>116</td><td><code>lw $t1,20($t2)</code></td><td>I</td>
+          <td>op=35, rs=10, rt=9, imm=20<br><span class="mc-bin">100011 01010 01001 0000000000010100</span></td>
+          <td class="mc-hex">0x8D490014</td>
+        </tr>
+        <tr>
+          <td>124</td><td><code>slt $t1,$s2,$s5</code></td><td>R</td>
+          <td>op=0, rs=18, rt=21, rd=9, sh=0, fn=42<br><span class="mc-bin">000000 10010 10101 01001 00000 101010</span></td>
+          <td class="mc-hex">0x0255482A</td>
+        </tr>
+        <tr>
+          <td>128</td><td><code>j my_function</code></td><td>J</td>
+          <td>op=2, addr=100/4=25<br><span class="mc-bin">000010 00000000000000000000011001</span></td>
+          <td class="mc-hex">0x08000019</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- SOLVED: Summer 2025 Q2(b) -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag summer">Summer 2025 – Q2(b) Machine Code</span>
+      <span class="marks">[3 marks]</span>
+    </div>
+    <div class="code-block">
+100: LOOP
+104: slt  $t3, $t5, $s1
+108: bne  $t3, $zero, REST  <span class="cm">// REST at 124</span>
+112: sw   $t5, 20($s4)
+116: j    LOOP              <span class="cm">// LOOP at 100</span>
+120: andi $t2, $s3, 30
+124: REST
+128: sub  $t2, $a0, $s3
+    </div>
+    <div class="table-wrap">
+      <table class="mc-table">
+        <tr><th>Addr</th><th>Instruction</th><th>Type</th><th>Fields</th><th class="mc-hex">Hex Code</th></tr>
+        <tr>
+          <td>104</td><td><code>slt $t3,$t5,$s1</code></td><td>R</td>
+          <td>op=0, rs=13, rt=17, rd=11, sh=0, fn=42<br><span class="mc-bin">000000 01101 10001 01011 00000 101010</span></td>
+          <td class="mc-hex">0x01B1582A</td>
+        </tr>
+        <tr>
+          <td>108</td><td><code>bne $t3,$zero,REST</code></td><td>I</td>
+          <td>op=5, rs=11, rt=0, offset=(124−112)/4=3<br><span class="mc-bin">000101 01011 00000 0000000000000011</span></td>
+          <td class="mc-hex">0x15600003</td>
+        </tr>
+        <tr>
+          <td>112</td><td><code>sw $t5,20($s4)</code></td><td>I</td>
+          <td>op=43, rs=20, rt=13, imm=20<br><span class="mc-bin">101011 10100 01101 0000000000010100</span></td>
+          <td class="mc-hex">0xAE8D0014</td>
+        </tr>
+        <tr>
+          <td>116</td><td><code>j LOOP</code></td><td>J</td>
+          <td>op=2, addr=100/4=25<br><span class="mc-bin">000010 00000000000000000000011001</span></td>
+          <td class="mc-hex">0x08000019</td>
+        </tr>
+        <tr>
+          <td>120</td><td><code>andi $t2,$s3,30</code></td><td>I</td>
+          <td>op=12, rs=19, rt=10, imm=30<br><span class="mc-bin">001100 10011 01010 0000000000011110</span></td>
+          <td class="mc-hex">0x326A001E</td>
+        </tr>
+        <tr>
+          <td>128</td><td><code>sub $t2,$a0,$s3</code></td><td>R</td>
+          <td>op=0, rs=4, rt=19, rd=10, sh=0, fn=34<br><span class="mc-bin">000000 00100 10011 01010 00000 100010</span></td>
+          <td class="mc-hex">0x00935022</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>How to Convert Binary to Hex (Fast Method)</h3>
+  <div class="box example">
+    <div class="box-label">Example: slt $t0, $s1, $s2</div>
+    <p>Fill fields: <code>000000 | 10001 | 10010 | 01000 | 00000 | 101010</code></p>
+    <p>Group in 4 bits: <code>0000 | 0010 | 0011 | 0010 | 0100 | 0000 | 0010 | 1010</code></p>
+    <p>Convert each: <code>0 | 2 | 3 | 2 | 4 | 0 | 2 | A</code> = <strong>0x0232402A</strong></p>
+  </div>
+</div>
+
+<!-- ===== SECTION 5: FIELD SIZE ===== -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <div class="section-num red">05</div>
+    <h2>Register / Memory Field Size Calculations</h2>
+  </div>
+
+  <div class="box theory">
+    <div class="box-label">Core Concept</div>
+    <p>In standard MIPS: 32 registers → 5 bits per register field, 16-bit immediate.</p>
+    <p>With N registers: <strong>bits per register field = ⌈log₂(N)⌉</strong></p>
+    <p>For I-type: <strong>immediate bits = 32 − 6 (opcode) − reg_bits − reg_bits</strong></p>
+    <p>Max unsigned immediate = 2<sup>immediate_bits</sup> − 1</p>
+  </div>
+
+  <!-- SOLVED: Spring 2026 Q2(c) -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag spring">Spring 2026 – Q2(c): 1000-register Processor</span>
+      <span class="marks">[4+2 marks]</span>
+    </div>
+    <div class="code-block">
+<span class="cm">// Given: 1000 registers, 32-bit instruction, 6-bit opcode</span>
+Register bits needed = ⌈log₂(1000)⌉ = <span class="num">10 bits</span>
+
+For I-type (lw/sw format):
+opcode(6) + rs(10) + rt(10) + immediate(?) = 32
+immediate bits = 32 − 6 − 10 − 10 = <span class="num">6 bits</span>
+
+Max memory offset (unsigned 6-bit) = 2⁶ − 1 = <span class="num">63</span>
+Second largest memory location     = 2⁶ − 2 = <span class="num">62</span>
+    </div>
+    <div class="box example">
+      <div class="box-label">Answer — Second Largest Memory Location = 62</div>
+      <p>With only 6 bits for the offset, addressable locations are 0 to 63 (unsigned). The second largest is <strong>62</strong>.</p>
+    </div>
+    <div class="code-block">
+<span class="cm">// Can we use: andi $s0, $s1, 1023 ?</span>
+andi is I-type: immediate field = 6 bits
+Max immediate = 2⁶ − 1 = 63 (unsigned)
+1023 in binary = 1111111111 → requires <span class="num">10 bits</span>
+10 bits > 6 bits  →  <span class="str">CANNOT be represented!</span>
+
+<span class="str">Answer: NO, we CANNOT use andi $s0, $s1, 1023 on this processor.</span>
+<span class="cm">// 1023 exceeds the 6-bit immediate range (max 63).</span>
+    </div>
+  </div>
+
+  <!-- SOLVED: Fall 2025 Q2(c) -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag fall">Fall 2025 – Q2(c): 256-register Processor, Find Errors</span>
+      <span class="marks">[5 marks]</span>
+    </div>
+    <div class="code-block">
+<span class="cm">// Given: 256 registers, 32-bit instruction, 6-bit opcode</span>
+Register bits = ⌈log₂(256)⌉ = <span class="num">8 bits</span> exactly
+
+For I-type: opcode(6) + rs(8) + rt(8) + immediate(?) = 32
+immediate bits = 32 − 6 − 8 − 8 = <span class="num">10 bits</span>
+
+Max immediate (unsigned) = 2¹⁰ − 1 = <span class="num">1023</span>
+
+<span class="cm">// The problematic C code:</span>
+int arr[301] = {0};
+int c = arr[0] &amp; 1024;
+    </div>
+    <div class="box pitfall">
+      <div class="box-label">Two Errors Found</div>
+      <p><strong>Error 1 — Array too large:</strong> arr[301] needs elements up to index 300. Byte offset of arr[300] = 300 × 4 = 1200. But max immediate = 1023 bytes. Since 1200 > 1023, elements arr[257] through arr[300] (offsets 1028–1200) are <em>inaccessible</em> using a single lw instruction.</p>
+      <p><strong>Error 2 — Immediate value overflow:</strong> The value <code>1024</code> in <code>arr[0] & 1024</code> requires the andi instruction. But 1024 = 2¹⁰ = 10000000000 in binary (11 bits). The immediate field only has 10 bits (max = 1023). Since 1024 > 1023, it <em>cannot be encoded</em> in the immediate field.</p>
+    </div>
+  </div>
+
+  <!-- SOLVED: Summer 2025 Q2(c) -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag summer">Summer 2025 – Q2(c): MIPS 3313 Max Array Size</span>
+      <span class="marks">[4 marks]</span>
+    </div>
+    <div class="code-block">
+<span class="cm">// MIPS 3313: 16 registers, 16-bit instruction, 3-bit opcode</span>
+<span class="cm">// lw format: opcode(3) | rs(?) | rt(?) | constant(?)</span>
+
+Register bits = ⌈log₂(16)⌉ = <span class="num">4 bits</span>
+constant bits = 16 − 3 − 4 − 4 = <span class="num">5 bits</span>
+
+Max unsigned constant = 2⁵ − 1 = 31 (byte addresses 0 to 31)
+
+Since the architecture is byte-addressable and each int = 4 bytes:
+Valid int array accesses are at byte offsets: 0, 4, 8, 12, 16, 20, 24, 28
+(These are all ≤ 31, next one at 32 > 31, so it's inaccessible)
+
+Maximum array size = 28 / 4 + 1 = <span class="num">8 elements</span>
+(Indices 0 through 7)
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 6: MULTIPLICATION ===== -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <div class="section-num">06</div>
+    <h2>Multiplication Algorithm (Optimized)</h2>
+  </div>
+
+  <div class="box theory">
+    <div class="box-label">Optimized Algorithm — Combined Product Register</div>
+    <p>Uses a <strong>2n-bit Product register</strong>: upper n bits accumulate the sum, lower n bits start as the <strong>Multiplier</strong>.</p>
+    <ol class="steps">
+      <li>Initialize: <code>Product = [0...0 | Multiplier]</code></li>
+      <li>Check LSB of Product register: if <strong>1</strong>, add Multiplicand to upper half</li>
+      <li>Shift entire Product register <strong>right</strong> by 1 bit</li>
+      <li>Repeat n times (n = number of bits)</li>
+    </ol>
+    <p>Final Product register contains the full result.</p>
+  </div>
+
+  <!-- SOLVED: Spring 2026 Q3 -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag spring">Spring 2026 – Q3: Multiply A=9, B=8</span>
+      <span class="marks">[4 marks]</span>
+    </div>
+    <p>A = 9 = <code>1001</code> (Multiplicand), B = 8 = <code>1000</code> (Multiplier), n=4</p>
+    <div class="table-wrap">
+      <table class="algo-table">
+        <tr><th>Step</th><th>LSB</th><th>Action</th><th>Product (Upper | Lower)</th></tr>
+        <tr><td>Initial</td><td>—</td><td>Initialize</td><td>0000 | 1000</td></tr>
+        <tr><td>Iter 1</td><td>0</td><td>No add → Shift right</td><td>0000 | 0100</td></tr>
+        <tr><td>Iter 2</td><td>0</td><td>No add → Shift right</td><td>0000 | 0010</td></tr>
+        <tr><td>Iter 3</td><td>0</td><td>No add → Shift right</td><td>0000 | 0001</td></tr>
+        <tr class="add-row"><td>Iter 4</td><td>1</td><td>ADD 1001 to upper → Shift right</td><td>0100 | 1000</td></tr>
+        <tr class="result-row"><td colspan="3">Result = 01001000</td><td>= <strong>72</strong> ✓ (9×8=72)</td></tr>
+      </table>
+    </div>
+    <div class="box example">
+      <div class="box-label">Step-by-step for Iter 4</div>
+      <p>Upper = 0000, Add Multiplicand (1001): 0000 + 1001 = <strong>1001</strong></p>
+      <p>Product after add: [1001 | 0001], Shift right: [<strong>0100 | 1000</strong>]</p>
+      <p>Final: <strong>01001000</strong> = 72 ✓</p>
+    </div>
+  </div>
+
+  <!-- SOLVED: Summer 2025 Q3(a) -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag summer">Summer 2025 – Q3(a): Multiply X=5, Y=6</span>
+      <span class="marks">[4 marks]</span>
+    </div>
+    <p>X = 5 = <code>0101</code> (Multiplicand), Y = 6 = <code>0110</code> (Multiplier), n=4</p>
+    <div class="table-wrap">
+      <table class="algo-table">
+        <tr><th>Step</th><th>LSB</th><th>Action</th><th>Product (Upper | Lower)</th></tr>
+        <tr><td>Initial</td><td>—</td><td>Initialize</td><td>0000 | 0110</td></tr>
+        <tr><td>Iter 1</td><td>0</td><td>No add → Shift right</td><td>0000 | 0011</td></tr>
+        <tr class="add-row"><td>Iter 2</td><td>1</td><td>ADD 0101 → Shift right</td><td>0010 | 1001</td></tr>
+        <tr class="add-row"><td>Iter 3</td><td>1</td><td>ADD 0101 → Shift right</td><td>0011 | 1100</td></tr>
+        <tr><td>Iter 4</td><td>0</td><td>No add → Shift right</td><td>0001 | 1110</td></tr>
+        <tr class="result-row"><td colspan="3">Result = 00011110</td><td>= <strong>30</strong> ✓ (5×6=30)</td></tr>
+      </table>
+    </div>
+    <div class="box example">
+      <div class="box-label">Iter 2 detail</div>
+      <p>Upper = 0000, Add 0101: 0000+0101 = 0101 → Product [0101|0011] → Shift right → [0010|1001]</p>
+      <p><strong>Iter 3 detail:</strong> Upper = 0010, Add 0101: 0010+0101 = 0111 → Product [0111|1001] → Shift right → [0011|1100]</p>
+    </div>
+
+    <h4>Part (b) — Width of product register for P = A×B×C [1 mark]</h4>
+    <div class="code-block">
+A = 9 bits, B = 14 bits
+C = A×B: max bits needed = 9 + 14 = 23 bits
+P = A×B×C = C×A (or C×B): 23 + 9 = 32 bits (using A)
+
+To hold the widest intermediate/final product safely:
+P = A×B×C → max width = 9 + 14 + 23 = 46 bits
+But the question asks minimum width of product register at ANY time:
+• A×B needs 23-bit register
+• C×A (23-bit × 9-bit) needs 32-bit register
+• C×B (23-bit × 14-bit) needs 37-bit register
+
+Minimum width to hold P = <span class="num">9 + 14 + 23 = 46 bits</span>
+(Full width of A×B×C = 9+14+23 but split: 23+23=46 max at final stage)
+Answer: <span class="num">46 bits</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 7: DIVISION ===== -->
+<div class="section" id="s7">
+  <div class="section-header">
+    <div class="section-num blue">07</div>
+    <h2>Optimized Division Algorithm</h2>
+  </div>
+
+  <div class="box theory">
+    <div class="box-label">Optimized Division Algorithm</div>
+    <p>Uses a combined <strong>Remainder/Quotient register</strong> (2n bits).</p>
+    <p>Initially: <code>Remainder = [0...0 (n bits) | Dividend (n bits)]</code></p>
+    <ol class="steps">
+      <li>Shift entire Remainder register <strong>left</strong> by 1 bit</li>
+      <li>Subtract Divisor from the <strong>upper half</strong> of Remainder</li>
+      <li>If result ≥ 0 (non-negative): keep result in upper half, set <strong>LSB = 1</strong></li>
+      <li>If result &lt; 0 (negative): restore old upper half, set <strong>LSB = 0</strong></li>
+      <li>Repeat n times</li>
+    </ol>
+    <p>Final: <strong>Upper half = Remainder</strong>, <strong>Lower half = Quotient</strong></p>
+  </div>
+
+  <!-- SOLVED: Fall 2025 Q3 -->
+  <div class="exam-card">
+    <div class="exam-card-header">
+      <span class="exam-tag fall">Fall 2025 – Q3: Divide A=13, B=6</span>
+      <span class="marks">[4 marks]</span>
+    </div>
+    <p>Dividend = 13 = <code>1101</code>, Divisor = 6 = <code>0110</code>, n=4</p>
+    <p>Expected: 13 ÷ 6 = <strong>2</strong> remainder <strong>1</strong></p>
+    <div class="table-wrap">
+      <table class="algo-table">
+        <tr><th>Step</th><th>Action</th><th>Upper (Rem) | Lower (Quot)</th><th>Result</th></tr>
+        <tr><td>Initial</td><td>Set up</td><td>0000 | 1101</td><td>—</td></tr>
+        <tr><td>Iter 1: Shift left</td><td>Shift</td><td>0001 | 1010</td><td>—</td></tr>
+        <tr><td>Iter 1: Sub 0110</td><td>0001−0110 = neg</td><td>Restore: 0001 | 1010</td><td>LSB = 0</td></tr>
+        <tr><td>Iter 2: Shift left</td><td>Shift</td><td>0011 | 0100</td><td>—</td></tr>
+        <tr><td>Iter 2: Sub 0110</td><td>0011−0110 = neg</td><td>Restore: 0011 | 0100</td><td>LSB = 0</td></tr>
+        <tr class="add-row"><td>Iter 3: Shift left</td><td>Shift</td><td>0110 | 1000</td><td>—</td></tr>
+        <tr class="add-row"><td>Iter 3: Sub 0110</td><td>0110−0110 = 0000 ≥ 0</td><td>Keep: 0000 | 1001</td><td>LSB = 1</td></tr>
+        <tr><td>Iter 4: Shift left</td><td>Shift</td><td>0001 | 0010</td><td>—</td></tr>
+        <tr><td>Iter 4: Sub 0110</td><td>0001−0110 = neg</td><td>Restore: 0001 | 0010</td><td>LSB = 0</td></tr>
+        <tr class="result-row"><td colspan="2">Final</td><td>0001 | 0010</td><td>Rem=1, Quot=2 ✓</td></tr>
+      </table>
+    </div>
+    <div class="box example">
+      <div class="box-label">Answer</div>
+      <p>Quotient = <strong>0010 = 2</strong>, Remainder = <strong>0001 = 1</strong></p>
+      <p>13 ÷ 6 = 2, remainder 1 ✓</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 8: ALL EXAM QUESTIONS ===== -->
+<div class="section" id="s8">
+  <div class="section-header">
+    <div class="section-num green">08</div>
+    <h2>Complete Exam Question Index</h2>
+  </div>
+  <div class="box note">
+    <div class="box-label">All questions solved above — this is the index</div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Exam</th><th>Q1</th><th>Q2a</th><th>Q2b</th><th>Q2c</th><th>Q3</th></tr>
+        <tr>
+          <td><strong>Spring 2026</strong></td>
+          <td>CPI classes A,B,C → Section 1</td>
+          <td>C-to-MIPS with if-else &amp; function → Section 3</td>
+          <td>slt, beq, lw, sll, j, add → Section 4</td>
+          <td>1000-reg processor limits → Section 5</td>
+          <td>Multiply 9×8 → Section 6</td>
+        </tr>
+        <tr>
+          <td><strong>Fall 2025</strong></td>
+          <td>Affected/unaffected time → Section 1</td>
+          <td>C-to-MIPS while loop + modulus → Section 3</td>
+          <td>bne, sub, ori, lw, slt, j → Section 4</td>
+          <td>256-reg, find errors → Section 5</td>
+          <td>Divide 13÷6 → Section 7</td>
+        </tr>
+        <tr>
+          <td><strong>Summer 2025</strong></td>
+          <td>Exec time + Amdahl's → Section 1</td>
+          <td>C-to-MIPS for loop + array → Section 3</td>
+          <td>slt, bne, sw, j, andi, sub → Section 4</td>
+          <td>MIPS 3313 max array → Section 5</td>
+          <td>Multiply 5×6 → Section 6</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 9: PITFALLS ===== -->
+<div class="section" id="s9">
+  <div class="section-header">
+    <div class="section-num red">09</div>
+    <h2>Common Pitfalls — Must Read Before Exam!</h2>
+  </div>
+
+  <h3>🔴 Performance Calculation Pitfalls</h3>
+  <ul class="pitfall-list">
+    <li><strong>Amdahl's fraction must be fraction of EXECUTION TIME, not instruction count.</strong> Never use instruction count as the fraction. Calculate cycles, convert to time, then find fraction.</li>
+    <li><strong>Clock Cycles ≠ Execution Time.</strong> Exec Time = Cycles / Freq. Always divide by the clock frequency.</li>
+    <li><strong>"2× faster" means half the time</strong>, not double the time. B runs P "2× faster than A" → B's time = A's time / 2.</li>
+    <li><strong>Average CPI = Total Cycles / Total IC</strong>, NOT a simple average of CPI values (not (2+1+3)/3 = 2).</li>
+  </ul>
+
+  <h3>🔴 C to MIPS Pitfalls</h3>
+  <ul class="pitfall-list">
+    <li><strong>Array index vs byte offset.</strong> To access arr[i], byte offset = i×4. ALWAYS multiply the index by 4 before using lw/sw. Use <code>sll $t, $i, 2</code> to get i×4.</li>
+    <li><strong>arr[i*2] byte offset = i×8, NOT i×2.</strong> Because (i×2)×4 = i×8. Use <code>sll $t, $i, 3</code>.</li>
+    <li><strong>Modulus in the slide has a typo!</strong> The correct formula: <code>sub $result, $original_a, $t_shifted</code>. Use the ORIGINAL variable, not (a&gt;&gt;n).</li>
+    <li><strong>NOT operator.</strong> MIPS has no NOT instruction. Use <code>nor $rd, $rs, $zero</code>.</li>
+    <li><strong>~(a|b) = nor $rd, $ra, $rb</strong> — single instruction! Don't do it in two steps.</li>
+    <li><strong>~(a|5):</strong> First <code>ori $t, $a, 5</code>, THEN <code>nor $rd, $t, $zero</code>. Two steps needed.</li>
+    <li><strong>Condition i &lt;= n:</strong> Use <code>slt $t, $n, $i</code> (check if n &lt; i = i &gt; n) and exit if $t=1.</li>
+    <li><strong>Function argument order:</strong> myfunction(y, x) → $a0=y (first), $a1=x (second). "return x-y" = <code>sub $v0, $a1, $a0</code>.</li>
+    <li><strong>jal saves return address in $ra.</strong> The called function MUST end with <code>jr $ra</code>.</li>
+    <li><strong>Modulus only works for powers of 2</strong> using shift method. For non-powers of 2, the method doesn't apply.</li>
+  </ul>
+
+  <h3>🔴 Machine Code Pitfalls</h3>
+  <ul class="pitfall-list">
+    <li><strong>Branch offset = (target − (PC+4)) / 4</strong>. Divide by 4 (word offset), and subtract PC+4, not PC. The branch instruction's OWN address + 4 is PC+4.</li>
+    <li><strong>Jump target = address / 4.</strong> If LOOP is at byte address 100, jump target = 100/4 = 25.</li>
+    <li><strong>sll has rs=0 (unused), NOT the source!</strong> Format: op=0, rs=0, rt=source, rd=dest, shamt=shift_amount, funct=0.</li>
+    <li><strong>sw format:</strong> <code>sw $rt, offset($rs)</code> → in machine code: opcode(43), rs=base_reg, rt=data_reg. The data register is rt, NOT rd!</li>
+    <li><strong>Confusing register numbers:</strong> $t5=13, $t6=14, $t7=15, $s0=16, $s1=17…$s5=21, $t8=24, $ra=31.</li>
+    <li><strong>Grouping binary to hex:</strong> Start from the LEFT. Every 4 bits = 1 hex digit. Don't mix up ordering.</li>
+  </ul>
+
+  <h3>🔴 Field Size Pitfalls</h3>
+  <ul class="pitfall-list">
+    <li><strong>log₂(1000) ≈ 9.96, so use 10 bits (ceiling).</strong> Always round UP for register bits.</li>
+    <li><strong>1024 ≠ 1023.</strong> 1023 = 2¹⁰−1 (max 10-bit value). 1024 = 2¹⁰ needs 11 bits. This is a common exam trap!</li>
+    <li><strong>Array access error check:</strong> max byte offset = 2^(imm_bits)−1. If arr[N−1] needs offset (N−1)×4 > max, it's an error.</li>
+    <li><strong>Byte addressable:</strong> Array offsets are in BYTES. arr[0]=offset 0, arr[1]=offset 4, arr[7]=offset 28, arr[8]=offset 32.</li>
+  </ul>
+
+  <h3>🔴 Multiplication/Division Algorithm Pitfalls</h3>
+  <ul class="pitfall-list">
+    <li><strong>Product register starts with Multiplier in LOWER half, 0 in UPPER half.</strong> NOT the other way around.</li>
+    <li><strong>Check LSB of Product (not upper half)</strong> to decide whether to add.</li>
+    <li><strong>After adding Multiplicand, THEN shift right.</strong> Shift happens every iteration regardless.</li>
+    <li><strong>Division: shift LEFT, subtract, check sign.</strong> Opposite direction from multiplication!</li>
+    <li><strong>In division, if subtraction is negative: RESTORE the old upper value</strong> (don't keep the negative result).</li>
+    <li><strong>Division final answer:</strong> upper half = remainder, lower half = quotient. Don't swap them!</li>
+  </ul>
+</div>
+
+<!-- ===== SECTION 10: QUICK REFERENCE ===== -->
+<div class="section" id="s10">
+  <div class="section-header">
+    <div class="section-num yellow">10</div>
+    <h2>Quick Reference Tables</h2>
+  </div>
+
+  <h3>Register Numbers Memorization</h3>
+  <div class="ref-grid">
+    <div class="ref-item"><div class="ri-label">$zero</div><div class="ri-val">0</div></div>
+    <div class="ref-item"><div class="ri-label">$v0, $v1</div><div class="ri-val">2, 3</div></div>
+    <div class="ref-item"><div class="ri-label">$a0–$a3</div><div class="ri-val">4–7</div></div>
+    <div class="ref-item"><div class="ri-label">$t0–$t7</div><div class="ri-val">8–15</div></div>
+    <div class="ref-item"><div class="ri-label">$s0–$s7</div><div class="ri-val">16–23</div></div>
+    <div class="ref-item"><div class="ri-label">$t8, $t9</div><div class="ri-val">24, 25</div></div>
+    <div class="ref-item"><div class="ri-label">$sp</div><div class="ri-val">29</div></div>
+    <div class="ref-item"><div class="ri-label">$ra</div><div class="ri-val">31</div></div>
+  </div>
+
+  <h3>Key Hex Values to Remember</h3>
+  <div class="ref-grid">
+    <div class="ref-item"><div class="ri-label">10 = 0xA</div><div class="ri-val">1010</div></div>
+    <div class="ref-item"><div class="ri-label">11 = 0xB</div><div class="ri-val">1011</div></div>
+    <div class="ref-item"><div class="ri-label">12 = 0xC</div><div class="ri-val">1100</div></div>
+    <div class="ref-item"><div class="ri-label">13 = 0xD</div><div class="ri-val">1101</div></div>
+    <div class="ref-item"><div class="ri-label">14 = 0xE</div><div class="ri-val">1110</div></div>
+    <div class="ref-item"><div class="ri-label">15 = 0xF</div><div class="ri-val">1111</div></div>
+    <div class="ref-item"><div class="ri-label">32 = 0x20</div><div class="ri-val">100000</div></div>
+    <div class="ref-item"><div class="ri-label">42 = 0x2A</div><div class="ri-val">101010</div></div>
+  </div>
+
+  <h3>MIPS Instruction Format Encoding Summary</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Instruction Pattern</th><th>MIPS Assembly</th><th>Notes</th></tr>
+      <tr><td>Load constant k into $r</td><td><code>addi $r, $zero, k</code></td><td>k must fit in 16 bits</td></tr>
+      <tr><td>Copy $a to $b</td><td><code>add $b, $a, $zero</code></td><td>No move instruction</td></tr>
+      <tr><td>~x (bitwise NOT)</td><td><code>nor $rd, $x, $zero</code></td><td>NOR with zero = NOT</td></tr>
+      <tr><td>~(a|b)</td><td><code>nor $rd, $a, $b</code></td><td>Single instruction!</td></tr>
+      <tr><td>x % 2<sup>n</sup></td><td>srl+sll+sub (3 instr)</td><td>Only for power-of-2</td></tr>
+      <tr><td>arr[i] load</td><td>sll($i,2) + add + lw</td><td>Multiply index by 4</td></tr>
+      <tr><td>arr[i*2] store</td><td>sll($i,3) + add + sw</td><td>Multiply i by 8</td></tr>
+      <tr><td>a &gt;= b check</td><td><code>slt $t, $a, $b</code>, if $t=0</td><td>slt: 1 if a&lt;b</td></tr>
+      <tr><td>a &lt;= b check</td><td><code>slt $t, $b, $a</code>, if $t=0</td><td>Swap operands</td></tr>
+      <tr><td>Function call</td><td><code>jal label</code></td><td>$ra = PC+4</td></tr>
+      <tr><td>Function return</td><td><code>jr $ra</code></td><td>Jump to saved address</td></tr>
+    </table>
+  </div>
+
+  <h3>Binary Powers Reference</h3>
+  <div class="ref-grid">
+    <div class="ref-item"><div class="ri-label">2<sup>1</sup></div><div class="ri-val">2</div></div>
+    <div class="ref-item"><div class="ri-label">2<sup>2</sup></div><div class="ri-val">4</div></div>
+    <div class="ref-item"><div class="ri-label">2<sup>3</sup></div><div class="ri-val">8</div></div>
+    <div class="ref-item"><div class="ri-label">2<sup>4</sup></div><div class="ri-val">16</div></div>
+    <div class="ref-item"><div class="ri-label">2<sup>5</sup></div><div class="ri-val">32</div></div>
+    <div class="ref-item"><div class="ri-label">2<sup>6</sup></div><div class="ri-val">64</div></div>
+    <div class="ref-item"><div class="ri-label">2<sup>8</sup></div><div class="ri-val">256</div></div>
+    <div class="ref-item"><div class="ri-label">2<sup>10</sup></div><div class="ri-val">1024</div></div>
+    <div class="ref-item"><div class="ri-label">2<sup>10</sup>−1</div><div class="ri-val">1023</div></div>
+    <div class="ref-item"><div class="ri-label">log₂(256)</div><div class="ri-val">8</div></div>
+    <div class="ref-item"><div class="ri-label">⌈log₂(1000)⌉</div><div class="ri-val">10</div></div>
+    <div class="ref-item"><div class="ri-label">log₂(1024)</div><div class="ri-val">10</div></div>
+  </div>
+
+  <h3>Exam Strategy Checklist</h3>
+  <div class="box example">
+    <div class="box-label">Before submitting, verify every answer:</div>
+    <ul>
+      <li>✅ Performance: Did I multiply IC × CPI for each class separately?</li>
+      <li>✅ Average CPI: Did I divide total cycles by total IC (not just average the CPIs)?</li>
+      <li>✅ Amdahl's: Did I use time fraction (not IC fraction)?</li>
+      <li>✅ Array access: Did I multiply each index by 4 (sll by 2)?</li>
+      <li>✅ NOT operation: Did I use nor with $zero?</li>
+      <li>✅ Modulus: Did I use sub from original $a, not from $t (shifted)?</li>
+      <li>✅ Branch offset: Did I subtract PC+4 (not PC) and divide by 4?</li>
+      <li>✅ Jump: Did I divide target address by 4?</li>
+      <li>✅ sll shamt: Did I set rs=0 (not the source register)?</li>
+      <li>✅ Field size: Did I use ceiling of log₂? Did I subtract all register fields from 32?</li>
+      <li>✅ Multiplication table: Did I check LSB (not MSB) at each step?</li>
+      <li>✅ Division final: Upper = Remainder, Lower = Quotient (not swapped!)</li>
+    </ul>
+  </div>
+</div>
+
+</main>
+
+<div style="background: var(--card); border-top: 2px solid var(--accent); padding: 20px 40px; text-align: center; color: var(--muted); font-size: 12px; margin-top: 60px;">
+  CSE 3313 Computer Architecture — UIU Exam Guide | Based on lecture slides by Sidratul Tanzila Tasmi | Spring 2026, Fall 2025, Summer 2025 Midterms
+</div>
+
+</body>
+</html>

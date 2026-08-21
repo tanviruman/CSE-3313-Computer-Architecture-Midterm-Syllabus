@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSE 3313 — MIPS Exam Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf6ee; --bg-alt:#f2ecdc; --card:#ffffff; --ink:#221f1a; --ink-soft:#5c5648;
+    --rule:#e4ddc6; --accent:#d9a441; --accent-ink:#6b4a12; --accent-soft:#f6e8c9;
+    --pitfall-bg:#fff2df; --pitfall-ink:#8a4a10; --pitfall-bd:#e7ab55;
+    --examq-bg:#e9f3f0; --examq-ink:#1f5f52; --examq-bd:#5fae9b;
+    --note-bg:#f0efe9; --note-ink:#57503f; --note-bd:#b7ae95;
+    --good-bg:#eef6ea; --good-ink:#33622c; --good-bd:#8ec27e;
+    --shadow: 0 1px 2px rgba(30,25,10,.04), 0 8px 24px -12px rgba(30,25,10,.18);
+    --radius: 14px;
+    color-scheme: light;
+  }
+  html.dark{
+    --bg:#15130f; --bg-alt:#1c1811; --card:#1f1b15; --ink:#f1ece0; --ink-soft:#bcb2a0;
+    --rule:#3a3226; --accent:#e3b45c; --accent-ink:#f7dda5; --accent-soft:#3a2c14;
+    --pitfall-bg:#3a2810; --pitfall-ink:#f0c98d; --pitfall-bd:#a5732c;
+    --examq-bg:#15302a; --examq-ink:#8fd8c6; --examq-bd:#3f7a6b;
+    --note-bg:#241f17; --note-ink:#c8bea9; --note-bd:#4a4232;
+    --good-bg:#1c2b18; --good-ink:#a9d99b; --good-bd:#4c7a3f;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth; scroll-padding-top:96px;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'DM Sans',system-ui,sans-serif; line-height:1.62; font-size:16.5px;
+    transition:background .25s ease, color .25s ease;
+  }
+  h1,h2,h3{font-family:'Instrument Serif',Georgia,serif; font-weight:400; letter-spacing:.2px; line-height:1.08;}
+  .mono, code, .tag, .eyebrow, table.regtable, table.tracetable, .kbd{font-family:'Fira Code',monospace;}
+  a{color:var(--accent-ink);}
+  .skip-link{position:absolute; left:-999px; top:0; background:var(--accent); color:#221f1a; padding:10px 16px; border-radius:8px; z-index:999;}
+  .skip-link:focus{left:12px; top:12px;}
+  :focus-visible{outline:2.5px solid var(--accent); outline-offset:2px; border-radius:4px;}
+
+  /* ===== MASTHEAD ===== */
+  header.masthead{
+    padding:56px 24px 34px; max-width:980px; margin:0 auto; position:relative;
+  }
+  .top-controls{position:absolute; top:20px; right:20px; display:flex; gap:8px;}
+  .icon-btn{
+    border:1px solid var(--rule); background:var(--card); color:var(--ink);
+    width:40px; height:40px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow); font-size:17px;
+  }
+  .icon-btn:hover{border-color:var(--accent);}
+  .eyebrow{
+    display:inline-block; font-size:12.5px; letter-spacing:.06em; color:var(--accent-ink);
+    background:var(--accent-soft); padding:4px 10px; border-radius:999px; margin-bottom:16px;
+    border:1px solid var(--accent-bd, transparent);
+  }
+  h1.title{font-size:clamp(38px,6vw,58px); margin:0 0 8px;}
+  .subtitle{color:var(--ink-soft); font-size:17px; max-width:640px; margin:0 0 22px;}
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;}
+  .chip{
+    font-size:12.5px; padding:6px 12px; border-radius:8px; background:var(--card);
+    border:1px solid var(--rule); color:var(--ink-soft);
+  }
+  .meta-line{font-size:13px; color:var(--ink-soft); margin-top:18px; border-top:1px dashed var(--rule); padding-top:14px;}
+
+  /* ===== TOC NAV ===== */
+  nav.toc{
+    position:sticky; top:0; z-index:50; background:var(--bg); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--rule); padding:10px 0;
+  }
+  .toc-inner{
+    max-width:980px; margin:0 auto; padding:0 24px; display:flex; gap:8px;
+    overflow-x:auto; scrollbar-width:thin;
+  }
+  .toc-inner a{
+    flex:0 0 auto; text-decoration:none; font-size:13px; color:var(--ink-soft);
+    background:var(--card); border:1px solid var(--rule); padding:7px 13px; border-radius:999px;
+    white-space:nowrap; transition:.15s;
+  }
+  .toc-inner a:hover, .toc-inner a.active{color:var(--accent-ink); border-color:var(--accent); background:var(--accent-soft);}
+
+  /* ===== MAIN / CARDS ===== */
+  main{max-width:980px; margin:0 auto; padding:38px 24px 100px;}
+  section.card{
+    position:relative; background:var(--card); border:1px solid var(--rule); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:34px 34px 30px; margin-bottom:34px; scroll-margin-top:96px;
+  }
+  section.card::before{
+    content:attr(data-tab);
+    position:absolute; top:-13px; left:26px; background:var(--accent); color:#221a08;
+    font-family:'Fira Code',monospace; font-size:11.5px; font-weight:600; letter-spacing:.03em;
+    padding:4px 10px; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,.15);
+  }
+  section.card h2{font-size:29px; margin:6px 0 4px;}
+  section.card > .kicker{font-size:13px; color:var(--ink-soft); margin-bottom:20px;}
+  h3.block-label{
+    font-family:'Fira Code',monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--ink-soft); margin:28px 0 10px; display:flex; align-items:center; gap:8px;
+  }
+  h3.block-label::after{content:""; flex:1; height:1px; background:var(--rule);}
+  section.card > *:first-of-type.block-label{margin-top:6px;}
+  p{margin:0 0 12px;}
+  ul,ol{margin:0 0 14px; padding-left:22px;}
+  li{margin-bottom:6px;}
+  strong{color:var(--ink);}
+
+  .callout{border-radius:10px; padding:16px 18px; margin:14px 0; border:1px solid; font-size:15px;}
+  .callout .callout-label{font-family:'Fira Code',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.08em; font-weight:600; display:block; margin-bottom:6px;}
+  .pitfall{background:var(--pitfall-bg); border-color:var(--pitfall-bd); color:var(--pitfall-ink);}
+  .pitfall p, .pitfall li{color:var(--pitfall-ink);}
+  .examq{background:var(--examq-bg); border-color:var(--examq-bd); color:var(--examq-ink);}
+  .examq p, .examq li{color:var(--examq-ink);}
+  .note{background:var(--note-bg); border-color:var(--note-bd); color:var(--note-ink);}
+  .note p, .note li{color:var(--note-ink);}
+  .good{background:var(--good-bg); border-color:var(--good-bd); color:var(--good-ink);}
+  .good p, .good li{color:var(--good-ink);}
+
+  table{border-collapse:collapse; width:100%; margin:10px 0 18px; font-size:14.5px;}
+  table.regtable th, table.regtable td, table.tracetable th, table.tracetable td, table.fieldtable th, table.fieldtable td{
+    border:1px solid var(--rule); padding:8px 10px; text-align:center;
+  }
+  table th{background:var(--bg-alt); font-weight:600; font-size:13px;}
+  table.tracetable{font-size:13.5px;}
+  table.tracetable td:first-child{font-weight:600;}
+  .bits{font-family:'Fira Code',monospace; letter-spacing:.5px;}
+  .scrollx{overflow-x:auto;}
+
+  details.practice{border:1px dashed var(--rule); border-radius:10px; padding:14px 18px; margin:14px 0; background:var(--bg-alt);}
+  details.practice summary{cursor:pointer; font-weight:600; font-size:14.5px; color:var(--accent-ink); list-style:none;}
+  details.practice summary::-webkit-details-marker{display:none;}
+  details.practice summary::before{content:"▸ "; color:var(--accent);}
+  details.practice[open] summary::before{content:"▾ "; }
+  details.practice .answer{margin-top:12px; padding-top:12px; border-top:1px dashed var(--rule);}
+
+  .fieldbox{display:flex; border:1.5px solid var(--ink); border-radius:6px; overflow:hidden; margin:14px 0; font-size:13px;}
+  .fieldbox > div{padding:10px 6px; text-align:center; border-right:1.5px solid var(--ink);}
+  .fieldbox > div:last-child{border-right:none;}
+  .fieldbox .fname{font-family:'Fira Code',monospace; font-weight:600;}
+  .fieldbox .fbits{font-size:11px; color:var(--ink-soft); margin-top:3px;}
+
+  .twocol{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media (max-width:720px){.twocol{grid-template-columns:1fr;} section.card{padding:26px 18px 22px;}}
+
+  .formula{
+    font-family:'Fira Code',monospace; background:var(--bg-alt); border:1px solid var(--rule);
+    border-radius:8px; padding:14px 16px; margin:12px 0; font-size:14.5px; text-align:center;
+  }
+
+  footer{max-width:980px; margin:0 auto; padding:20px 24px 70px; color:var(--ink-soft); font-size:13px; text-align:center;}
+  footer .print-btn{
+    margin-top:14px; border:1px solid var(--rule); background:var(--card); color:var(--ink);
+    padding:8px 16px; border-radius:8px; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:13px;
+  }
+
+  .checklist input{accent-color:var(--accent); margin-right:8px;}
+  .checklist label{display:block; margin-bottom:8px; font-size:14.5px;}
+
+  @media print{
+    nav.toc, .top-controls, footer .print-btn{display:none;}
+    section.card{box-shadow:none; border:1px solid #ccc; break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="masthead">
+  <div class="top-controls">
+    <button class="icon-btn" id="themeToggle" aria-pressed="false" aria-label="Toggle dark mode" title="Toggle dark/light theme">◐</button>
+  </div>
+  <span class="eyebrow">CSE 3313 · COMPUTER ARCHITECTURE · UIU</span>
+  <h1 class="title">MIPS Exam Guide</h1>
+  <p class="subtitle">Full-marks walkthrough for the MIPS unit — built strictly from Sidratul Tanzila Tasmi's Week&nbsp;5 &amp; Week&nbsp;6 lecture slides, plus one clearly-flagged supplementary topic. Theory → worked example → pitfalls → likely question, for every sub-topic.</p>
+  <div class="chip-row">
+    <span class="chip">MIPS Basics</span>
+    <span class="chip">C → Assembly</span>
+    <span class="chip">Assembly → Machine Code</span>
+    <span class="chip">Max Field Size</span>
+    <span class="chip">Restoring Division</span>
+    <span class="chip">Shift-Add Multiplication</span>
+    <span class="chip">Multiplication Hardware</span>
+    <span class="chip">Optimized Multiplier</span>
+  </div>
+  <div class="meta-line">Legend — <strong style="color:var(--accent-ink)">gold</strong> = common pitfall &nbsp;·&nbsp; <strong style="color:var(--examq-ink)">teal</strong> = likely exam question &nbsp;·&nbsp; grey = editorial note &nbsp;·&nbsp; <strong style="color:var(--good-ink)">green</strong> = memory trick. Section tags in the corner (e.g. <span class="mono">MEM[0x00]</span>) are just word-aligned counters — a nod to why MIPS jump addresses divide by 4.</div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <div class="toc-inner" id="tocInner">
+    <a href="#basics">01 · Basics</a>
+    <a href="#c-to-mips">02 · C → MIPS</a>
+    <a href="#asm-to-machine">03 · Asm → Machine Code</a>
+    <a href="#field-size">04 · Max Field Size</a>
+    <a href="#division">05 · Division Algorithm</a>
+    <a href="#multiplication">06 · Multiplication Algorithm</a>
+    <a href="#mult-hardware">07 · Multiplication Hardware</a>
+    <a href="#optimized-mult">08 · Optimized Multiplier</a>
+    <a href="#pitfalls">09 · All Pitfalls</a>
+    <a href="#strategy">10 · Exam Strategy</a>
+    <a href="#cheatsheet">11 · Cheat Sheet</a>
+  </div>
+</nav>
+
+<main id="main-content">
+
+<!-- ============ 01 BASICS ============ -->
+<section class="card" id="basics" data-tab="MEM[0x00]">
+  <h2>1 · MIPS Basics &amp; Registers</h2>
+  <p class="kicker">Foundation you need before anything else on this list makes sense.</p>
+
+  <h3 class="block-label">Theory</h3>
+  <p>MIPS instructions are always <strong>32 bits</strong>, no exceptions. Every instruction belongs to exactly one of three formats:</p>
+  <ul>
+    <li><strong>R-type</strong> (Register) — arithmetic/logic between registers: <span class="mono">add, sub, and, or, nor, sll, srl, slt, jr</span></li>
+    <li><strong>I-type</strong> (Immediate) — a register plus a constant or memory offset: <span class="mono">lw, sw, andi, ori, addi, beq, bne</span></li>
+    <li><strong>J-type</strong> (Jump) — unconditional jump with only an address: <span class="mono">j, jal</span></li>
+  </ul>
+
+  <p><strong>Fast pattern-match rule (say this in your head during the exam):</strong></p>
+  <ul>
+    <li>3 registers, no numbers → <strong>R-type</strong></li>
+    <li>Has a constant / memory offset in parentheses → <strong>I-type</strong></li>
+    <li>Jump with only a label/target address → <strong>J-type</strong></li>
+  </ul>
+
+  <h3 class="block-label">Register Numbering (memorize this table cold)</h3>
+  <div class="scrollx">
+  <table class="regtable">
+    <tr><th>Name</th><th>Number</th><th>Usage</th></tr>
+    <tr><td class="mono">$zero</td><td>0</td><td>constant value 0</td></tr>
+    <tr><td class="mono">$v0–$v1</td><td>2–3</td><td>results / expression eval</td></tr>
+    <tr><td class="mono">$a0–$a3</td><td>4–7</td><td>function arguments</td></tr>
+    <tr><td class="mono">$t0–$t7</td><td>8–15</td><td>temporaries</td></tr>
+    <tr><td class="mono">$s0–$s7</td><td>16–23</td><td>saved values</td></tr>
+    <tr><td class="mono">$t8–$t9</td><td>24–25</td><td>more temporaries</td></tr>
+    <tr><td class="mono">$gp</td><td>28</td><td>global pointer</td></tr>
+    <tr><td class="mono">$sp</td><td>29</td><td>stack pointer</td></tr>
+    <tr><td class="mono">$fp</td><td>30</td><td>frame pointer</td></tr>
+    <tr><td class="mono">$ra</td><td>31</td><td>return address</td></tr>
+  </table>
+  </div>
+
+  <div class="callout good">
+    <span class="callout-label">Memory trick</span>
+    $t0–$t7 = 8–15 (starts where single digits nearly run out), $s0–$s7 = 16–23 (picks up right after). If you remember "$t starts at 8, $s starts at 16," you can derive every temp/saved register number in the exam without memorizing all 16 individually.
+  </div>
+
+  <h3 class="block-label">Field layout of each format</h3>
+  <div class="fieldbox">
+    <div style="flex:1"><div class="fname">op</div><div class="fbits">6 bits</div></div>
+    <div style="flex:1"><div class="fname">rs</div><div class="fbits">5 bits</div></div>
+    <div style="flex:1"><div class="fname">rt</div><div class="fbits">5 bits</div></div>
+    <div style="flex:1"><div class="fname">rd</div><div class="fbits">5 bits</div></div>
+    <div style="flex:1"><div class="fname">shamt</div><div class="fbits">5 bits</div></div>
+    <div style="flex:1"><div class="fname">funct</div><div class="fbits">6 bits</div></div>
+  </div>
+  <p style="font-size:13px;color:var(--ink-soft);margin-top:-8px;">R-type — 6+5+5+5+5+6 = 32 ✓</p>
+
+  <div class="fieldbox">
+    <div style="flex:1.1"><div class="fname">op</div><div class="fbits">6 bits</div></div>
+    <div style="flex:1"><div class="fname">rs</div><div class="fbits">5 bits</div></div>
+    <div style="flex:1"><div class="fname">rt</div><div class="fbits">5 bits</div></div>
+    <div style="flex:2.2"><div class="fname">constant / address</div><div class="fbits">16 bits</div></div>
+  </div>
+  <p style="font-size:13px;color:var(--ink-soft);margin-top:-8px;">I-type — 6+5+5+16 = 32 ✓</p>
+
+  <div class="fieldbox">
+    <div style="flex:1"><div class="fname">op</div><div class="fbits">6 bits</div></div>
+    <div style="flex:4"><div class="fname">address</div><div class="fbits">26 bits</div></div>
+  </div>
+  <p style="font-size:13px;color:var(--ink-soft);margin-top:-8px;">J-type — 6+26 = 32 ✓</p>
+
+  <div class="callout examq">
+    <span class="callout-label">Likely question</span>
+    "Classify the following instructions as R/I/J type and justify" — 4–6 mnemonics given. Justify using the 3-second rule above, not by memorizing every mnemonic individually — examiners often throw in one you haven't seen (e.g. <span class="mono">xori</span>, <span class="mono">lui</span>); the pattern rule still gets you full marks.
+  </div>
+</section>
+
+<!-- ============ 02 C TO MIPS ============ -->
+<section class="card" id="c-to-mips" data-tab="MEM[0x04]">
+  <h2>2 · C to MIPS Assembly</h2>
+  <p class="kicker">Translating high-level control flow into register-level instructions.</p>
+
+  <div class="callout note">
+    <span class="callout-label">Editorial note</span>
+    None of your three uploaded slide decks (Division, Multiplication, MIPS→Machine Code) cover C-to-assembly translation directly — that's usually a separate lecture. What's below uses the exact register conventions from your Week 5 slide ($t, $s, $a, $v, $ra) and standard MIPS translation patterns, so it's safe to study, but <strong>please cross-check the exact notation/labels your instructor used in her C-to-MIPS lecture</strong> before the exam — some teachers prefer specific label-naming or comment style, which is often graded.
+  </div>
+
+  <h3 class="block-label">Theory — the 4 translation patterns you'll be tested on</h3>
+  <ol>
+    <li><strong>Assignment / expressions</strong> → map each C variable to a register, translate operators directly (<span class="mono">+</span> → <span class="mono">add</span>, <span class="mono">-</span> → <span class="mono">sub</span>).</li>
+    <li><strong>if / if-else</strong> → invert the condition, branch <em>past</em> the "if true" block on the inverted condition.</li>
+    <li><strong>while / for loops</strong> → a label at the top, a conditional branch out at the top or bottom, an unconditional jump back to the label.</li>
+    <li><strong>Arrays</strong> → address = base + (index × element size). For words, multiply index by 4 — usually with <span class="mono">sll $t, $t, 2</span> (shift left 2 = ×4).</li>
+  </ol>
+
+  <h3 class="block-label">Worked Example — if / else</h3>
+  <p>C code (assume <span class="mono">f=$s0, g=$s1, h=$s2, i=$s3, j=$s4</span>):</p>
+  <div class="formula" style="text-align:left;">
+    if (i == j) f = g + h;<br>
+    else f = g - h;
+  </div>
+  <p>MIPS translation:</p>
+  <div class="formula" style="text-align:left;">
+    &nbsp;&nbsp;bne&nbsp;&nbsp;$s3, $s4, Else&nbsp;&nbsp;&nbsp;# if (i != j) skip the "true" block<br>
+    &nbsp;&nbsp;add&nbsp;&nbsp;$s0, $s1, $s2&nbsp;&nbsp;&nbsp;# f = g + h<br>
+    &nbsp;&nbsp;j&nbsp;&nbsp;&nbsp;&nbsp;Exit<br>
+    Else:<br>
+    &nbsp;&nbsp;sub&nbsp;&nbsp;$s0, $s1, $s2&nbsp;&nbsp;&nbsp;# f = g - h<br>
+    Exit:
+  </div>
+
+  <h3 class="block-label">Worked Example — while loop with an array</h3>
+  <p>C code (assume <span class="mono">i=$s3, k=$s5</span>, base address of <span class="mono">save[]</span> is in <span class="mono">$s6</span>, each element is a word = 4 bytes):</p>
+  <div class="formula" style="text-align:left;">
+    while (save[i] == k) i += 1;
+  </div>
+  <div class="formula" style="text-align:left;">
+    Loop:<br>
+    &nbsp;&nbsp;sll&nbsp;&nbsp;$t1, $s3, 2&nbsp;&nbsp;&nbsp;# t1 = i * 4 (word offset)<br>
+    &nbsp;&nbsp;add&nbsp;&nbsp;$t1, $t1, $s6&nbsp;# t1 = address of save[i]<br>
+    &nbsp;&nbsp;lw&nbsp;&nbsp;&nbsp;$t0, 0($t1)&nbsp;&nbsp;# t0 = save[i]<br>
+    &nbsp;&nbsp;bne&nbsp;&nbsp;$t0, $s5, Exit&nbsp;# exit loop if save[i] != k<br>
+    &nbsp;&nbsp;addi&nbsp;$s3, $s3, 1&nbsp;&nbsp;&nbsp;# i += 1<br>
+    &nbsp;&nbsp;j&nbsp;&nbsp;&nbsp;&nbsp;Loop<br>
+    Exit:
+  </div>
+
+  <div class="callout pitfall">
+    <span class="callout-label">Common pitfall</span>
+    <ul style="margin-bottom:0;">
+      <li>Forgetting to <strong>invert the condition</strong> for if-statements — a wrong-direction branch silently produces incorrect logic that's easy to miss on a quick self-check.</li>
+      <li>Multiplying the array index by the wrong element size — words are 4 bytes, so shift left by 2 (<span class="mono">×4</span>), not 1 or 3.</li>
+      <li>Forgetting the final unconditional <span class="mono">j Exit</span> after the "if true" block, which causes fall-through into the else block.</li>
+    </ul>
+  </div>
+
+  <div class="callout examq">
+    <span class="callout-label">Likely question</span>
+    A short C snippet (if-else, while, or for loop, sometimes with one array access) with a given register mapping — translate to MIPS assembly. Partial credit is usually given per correct line, so translate structurally correct instructions even if you're unsure of the exact register mapping intended.
+  </div>
+</section>
+
+<!-- ============ 03 ASM TO MACHINE CODE ============ -->
+<section class="card" id="asm-to-machine" data-tab="MEM[0x08]">
+  <h2>3 · MIPS Assembly → Machine Code</h2>
+  <p class="kicker">The highest-yield topic in this unit — practice until it's mechanical.</p>
+
+  <h3 class="block-label">Theory — the reference table you must be able to reconstruct</h3>
+  <p>Every op/funct code below comes straight from your Week 5 slide. You do not need to memorize it exactly — but you must know <strong>where each number goes</strong> and be able to read it off a table if given one in the exam.</p>
+  <div class="scrollx">
+  <table class="regtable">
+    <tr><th>Instr.</th><th>Format</th><th>op</th><th>funct</th><th>Syntax</th></tr>
+    <tr><td class="mono">add</td><td>R</td><td>0</td><td>32</td><td class="mono">add $rd,$rs,$rt</td></tr>
+    <tr><td class="mono">sub</td><td>R</td><td>0</td><td>34</td><td class="mono">sub $rd,$rs,$rt</td></tr>
+    <tr><td class="mono">and</td><td>R</td><td>0</td><td>36</td><td class="mono">and $rd,$rs,$rt</td></tr>
+    <tr><td class="mono">or</td><td>R</td><td>0</td><td>37</td><td class="mono">or $rd,$rs,$rt</td></tr>
+    <tr><td class="mono">nor</td><td>R</td><td>0</td><td>39</td><td class="mono">nor $rd,$rs,$rt</td></tr>
+    <tr><td class="mono">slt</td><td>R</td><td>0</td><td>42</td><td class="mono">slt $rd,$rs,$rt</td></tr>
+    <tr><td class="mono">sll</td><td>R</td><td>0</td><td>0</td><td class="mono">sll $rd,$rt,shamt</td></tr>
+    <tr><td class="mono">srl</td><td>R</td><td>0</td><td>2</td><td class="mono">srl $rd,$rt,shamt</td></tr>
+    <tr><td class="mono">jr</td><td>R</td><td>0</td><td>8</td><td class="mono">jr $rs</td></tr>
+    <tr><td class="mono">lw</td><td>I</td><td>35</td><td>—</td><td class="mono">lw $rt,imm($rs)</td></tr>
+    <tr><td class="mono">sw</td><td>I</td><td>43</td><td>—</td><td class="mono">sw $rt,imm($rs)</td></tr>
+    <tr><td class="mono">andi</td><td>I</td><td>12</td><td>—</td><td class="mono">andi $rt,$rs,imm</td></tr>
+    <tr><td class="mono">ori</td><td>I</td><td>13</td><td>—</td><td class="mono">ori $rt,$rs,imm</td></tr>
+    <tr><td class="mono">beq</td><td>I</td><td>4</td><td>—</td><td class="mono">beq $rs,$rt,offset</td></tr>
+    <tr><td class="mono">bne</td><td>I</td><td>5</td><td>—</td><td class="mono">bne $rs,$rt,offset</td></tr>
+    <tr><td class="mono">j</td><td>J</td><td>2</td><td>—</td><td class="mono">j target</td></tr>
+    <tr><td class="mono">jal</td><td>J</td><td>3</td><td>—</td><td class="mono">jal target</td></tr>
+  </table>
+  </div>
+
+  <h3 class="block-label">Worked Example — R-type</h3>
+  <p><span class="mono">add $s1, $s2, $t1</span> &nbsp;→&nbsp; syntax is <span class="mono">add $rd, $rs, $rt</span>, so rd=$s1(17), rs=$s2(18), rt=$t1(9).</p>
+  <div class="scrollx">
+  <table class="tracetable">
+    <tr><th>op</th><th>rs</th><th>rt</th><th>rd</th><th>shamt</th><th>funct</th></tr>
+    <tr><td>0</td><td>18</td><td>9</td><td>17</td><td>0</td><td>32</td></tr>
+  </table>
+  </div>
+  <p>In binary (6/5/5/5/5/6): <span class="bits">000000 10010 01001 10001 00000 100000</span></p>
+
+  <h3 class="block-label">Worked Example — I-type</h3>
+  <p><span class="mono">andi $s1, $s2, 223</span> &nbsp;→&nbsp; syntax <span class="mono">andi $rt, $rs, imm</span>, so rt=$s1(17, destination), rs=$s2(18, source).</p>
+  <div class="scrollx">
+  <table class="tracetable">
+    <tr><th>op</th><th>rs</th><th>rt</th><th>immediate</th></tr>
+    <tr><td>12</td><td>18</td><td>17</td><td>223</td></tr>
+  </table>
+  </div>
+
+  <p><span class="mono">lw $s1, 200($s2)</span> &nbsp;→&nbsp; rs = base register = $s2(18), rt = destination = $s1(17), immediate = 200.</p>
+  <div class="scrollx">
+  <table class="tracetable">
+    <tr><th>op</th><th>rs</th><th>rt</th><th>immediate</th></tr>
+    <tr><td>35</td><td>18</td><td>17</td><td>200</td></tr>
+  </table>
+  </div>
+
+  <h3 class="block-label">Worked Example — J-type</h3>
+  <p><span class="mono">j 2000</span> and <span class="mono">jal 10000</span> — the target address is <strong>divided by 4</strong> before being stored, because every instruction address in MIPS is word-aligned (a multiple of 4).</p>
+  <div class="scrollx">
+  <table class="tracetable">
+    <tr><th>Instruction</th><th>op</th><th>address stored (target ÷ 4)</th></tr>
+    <tr><td class="mono">j 2000</td><td>2</td><td>500</td></tr>
+    <tr><td class="mono">jal 10000</td><td>3</td><td>2500</td></tr>
+  </table>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="callout-label">Common pitfall — genuinely contradictory slide, read carefully</span>
+    Your Week 5 slide has <strong>two different examples for <span class="mono">bne</span> that disagree with each other:</strong>
+    <ul>
+      <li>The master reference table (top of the deck) encodes <span class="mono">bne $s1,$s2,100</span> as <span class="mono">rs=17($s1), rt=18($s2)</span> — first-written register goes in <span class="mono">rs</span>, matching the standard MIPS convention (this is also how <span class="mono">beq</span> is shown, and it's the textbook-correct pattern).</li>
+      <li>A later "I-Type Instruction" example slide encodes the <em>same</em> instruction <span class="mono">bne $s1,$s2,100</span> as <span class="mono">rs=18($s2), rt=17($s1)</span> — reversed.</li>
+    </ul>
+    <strong>What to do in the exam:</strong> default to the master-table pattern (rs = first-written register, rt = second) since that's the standard MIPS encoding taught almost everywhere — but confirm with Ma'am Tasmi directly which convention she'll grade against, since her own slide deck is inconsistent on this one instruction. For <span class="mono">andi/ori/lw/sw</span>, both slides agree (rs = source/base, rt = destination) — no ambiguity there.
+  </div>
+
+  <div class="callout pitfall">
+    <span class="callout-label">Other common pitfalls</span>
+    <ul style="margin-bottom:0;">
+      <li>Mixing up <strong>rd vs rt</strong> as the destination — R-type destination is <span class="mono">rd</span> (third field); I-type destination is usually <span class="mono">rt</span> (second field, when the instruction has one).</li>
+      <li>For shift instructions (<span class="mono">sll</span>/<span class="mono">srl</span>), the source register is <span class="mono">rt</span>, not <span class="mono">rs</span> — <span class="mono">rs</span> is always 0/unused for shifts.</li>
+      <li>Forgetting to divide the target address by 4 for <span class="mono">j</span>/<span class="mono">jal</span>.</li>
+      <li>Reporting decimal field values when the question explicitly asks for the full 32-bit binary instruction (always re-read the question stem).</li>
+    </ul>
+  </div>
+
+  <details class="practice">
+    <summary>Practice — convert <span class="mono">sw $s1, 200($s2)</span> and <span class="mono">jr $ra</span></summary>
+    <div class="answer">
+      <p><span class="mono">sw $s1, 200($s2)</span>: op=43, rs=18($s2, base), rt=17($s1, source data), immediate=200.</p>
+      <p><span class="mono">jr $ra</span>: op=0, rs=31($ra), rt=0, rd=0, shamt=0, funct=8.</p>
+    </div>
+  </details>
+
+  <div class="callout examq">
+    <span class="callout-label">Likely question</span>
+    "Convert the following 3–4 MIPS instructions to machine code (decimal fields, then full 32-bit binary)" — always show the field table AND the concatenated binary string; many rubrics award marks separately for each.
+  </div>
+</section>
+
+<!-- ============ 04 MAX FIELD SIZE ============ -->
+<section class="card" id="field-size" data-tab="MEM[0x0C]">
+  <h2>4 · Calculating Maximum Field Size</h2>
+  <p class="kicker">A pure formula question — the same 3 steps every time, only the numbers change.</p>
+
+  <h3 class="block-label">Theory — the method, in 3 steps</h3>
+  <ol>
+    <li><strong>Bits per register</strong> = log₂(number of registers). This is how many bits are needed to number every register from 0 up to (count − 1).</li>
+    <li><strong>Bits remaining for the address/immediate</strong> = 32 − opcode bits − (bits per register × number of register fields in that instruction).</li>
+    <li><strong>Maximum value in that many bits (signed, two's complement)</strong> = 2^(bits − 1) − 1. (Minimum = −2^(bits − 1).)</li>
+  </ol>
+  <div class="formula">bits_for_register = log₂(register_count)<br>address_bits = 32 − opcode_bits − (bits_for_register × field_count)<br>max_value = 2^(address_bits − 1) − 1</div>
+
+  <h3 class="block-label">Worked Example (from the slide)</h3>
+  <p>Processor X has <strong>256 registers</strong>, 32-bit MIPS instructions, 6-bit opcode. Find the max value of Y in <span class="mono">beq $s5, $zero, Y</span>.</p>
+  <ol>
+    <li>256 registers → need log₂(256) = <strong>8 bits</strong> per register.</li>
+    <li><span class="mono">beq</span> uses 2 register fields (rs, rt): 32 − 6 − 8 − 8 = <strong>10 bits</strong> left for the address field.</li>
+    <li>10-bit signed range: −512 to +511 → <strong>maximum Y = 511</strong>.</li>
+  </ol>
+
+  <div class="callout pitfall">
+    <span class="callout-label">Common pitfall</span>
+    <ul style="margin-bottom:0;">
+      <li>Forgetting to subtract the opcode bits before dividing the rest among the register fields.</li>
+      <li>Using the <strong>unsigned</strong> max (2^n − 1) instead of the <strong>signed</strong> max (2^(n−1) − 1) — MIPS immediates/offsets are signed two's complement unless the question says otherwise.</li>
+      <li>Miscounting how many register fields the given instruction actually has (e.g. <span class="mono">beq</span>/<span class="mono">bne</span> have 2; a single-operand instruction has 1).</li>
+    </ul>
+  </div>
+
+  <h3 class="block-label">Practice — same method, different numbers</h3>
+  <details class="practice">
+    <summary>Q1. Processor Y has 64 registers, 32-bit instruction, 6-bit opcode, I-type with 2 register fields. Max signed immediate?</summary>
+    <div class="answer">
+      log₂(64) = 6 bits/register. Address bits = 32 − 6 − (6×2) = 32 − 6 − 12 = <strong>14 bits</strong>. Signed max = 2¹³ − 1 = <strong>8191</strong>.
+    </div>
+  </details>
+  <details class="practice">
+    <summary>Q2. Sanity check — standard MIPS has 32 registers. How many bits does each register field need?</summary>
+    <div class="answer">
+      log₂(32) = <strong>5 bits</strong> — this is exactly why rs/rt/rd are each 5 bits in the real R-type format you learned in Section 1. If your formula ever gives a different answer for 32 registers, you've made an arithmetic error — use this as a self-check.
+    </div>
+  </details>
+  <details class="practice">
+    <summary>Q3. Why does the J-type address field (26 bits) still reach a full 32-bit target?</summary>
+    <div class="answer">
+      Because instruction addresses are word-aligned (always a multiple of 4), the low 2 bits of any valid target are always <span class="mono">00</span> and don't need to be stored. The hardware stores only the 26-bit word address, then reconstructs the full address by shifting it left 2 bits and combining it with the top bits of the current PC. This is why J-type <span class="mono">j</span>/<span class="mono">jal</span> examples divide the target by 4 before encoding.
+    </div>
+  </details>
+
+  <div class="callout examq">
+    <span class="callout-label">Likely question</span>
+    Same structure as the worked example but with different register count / opcode width / instruction type (sometimes J-type, sometimes I-type with 1 register). Write out all 3 steps explicitly even if you can do the arithmetic in your head — these are usually multi-mark questions graded on method, not just the final number.
+  </div>
+</section>
+
+<!-- ============ 05 DIVISION ============ -->
+<section class="card" id="division" data-tab="MEM[0x10]">
+  <h2>5 · Restoring Division Algorithm</h2>
+  <p class="kicker">The most step-heavy topic — accuracy comes from discipline, not speed.</p>
+
+  <h3 class="block-label">Theory</h3>
+  <p>Three registers: <span class="mono">A</span> (remainder, starts at 0), <span class="mono">M</span> (the divisor), <span class="mono">Q</span> (starts as the dividend, ends as the quotient). A <span class="mono">Count</span> register tracks how many bits (<span class="mono">n</span>) remain.</p>
+  <ol>
+    <li>Check the divisor isn't 0.</li>
+    <li>Initialize: A ← 0, M ← divisor, Q ← dividend, Count ← n.</li>
+    <li><strong>Loop</strong> (repeat exactly n times):
+      <ol>
+        <li>Shift the <em>combined</em> register [A Q] left by 1 bit (a bit from Q's MSB moves into A's LSB — they move together, not independently).</li>
+        <li>A ← A − M.</li>
+        <li>If A &lt; 0 (check as a signed/two's-complement number): set Q₀ ← 0, and <strong>restore</strong> A ← A + M.</li>
+        <li>Else: set Q₀ ← 1 (keep the subtracted A as-is).</li>
+        <li>Count ← Count − 1.</li>
+      </ol>
+    </li>
+    <li>When Count = 0: quotient is in Q, remainder is in A.</li>
+  </ol>
+  <p><strong>Signed division:</strong> divide the absolute values using the algorithm above, then fix the sign of the quotient and remainder at the end based on the original operand signs.</p>
+
+  <div class="callout pitfall">
+    <span class="callout-label">Common pitfall — the #1 mistake on this topic</span>
+    Students often shift <span class="mono">A</span> and <span class="mono">Q</span> as two separate registers. They are <strong>one combined register [A Q]</strong> — shifting left moves Q's most-significant bit into A's least-significant bit, and everything slides together. Example: [A Q] = 0000 1101 → shift left 1 → 0001 1010, which splits back to A=0001, Q=1010 (not A=0000 shifted alone and Q=1101 shifted alone).
+  </div>
+
+  <h3 class="block-label">Worked Example — divide 1101 (13) by 0011 (3), 4-bit registers</h3>
+  <p>Initial: A=<span class="bits">0000</span>, M=<span class="bits">0011</span>, Q=<span class="bits">1101</span>, Count=4.</p>
+  <div class="scrollx">
+  <table class="tracetable">
+    <tr><th>Iter</th><th>Before shift [A Q]</th><th>After shift [A Q]</th><th>A ← A − M</th><th>A &lt; 0?</th><th>Action</th><th>End of iter A</th><th>End of iter Q</th></tr>
+    <tr><td>1</td><td class="bits">0000 1101</td><td class="bits">0001 1010</td><td class="bits">0001−0011=1110 (−2)</td><td>Yes</td><td>Q₀←0; restore A=1110+0011=0001</td><td class="bits">0001</td><td class="bits">1010</td></tr>
+    <tr><td>2</td><td class="bits">0001 1010</td><td class="bits">0011 0100</td><td class="bits">0011−0011=0000</td><td>No</td><td>Q₀←1 (keep A)</td><td class="bits">0000</td><td class="bits">0101 <span style="color:var(--ink-soft)">(LSB set 1)</span></td></tr>
+    <tr><td>3</td><td class="bits">0000 0101</td><td class="bits">0000 1010</td><td class="bits">0000−0011=1101 (−3)</td><td>Yes</td><td>Q₀←0; restore A=1101+0011=0000</td><td class="bits">0000</td><td class="bits">1010</td></tr>
+    <tr><td>4</td><td class="bits">0000 1010</td><td class="bits">0001 0100</td><td class="bits">0001−0011=1110 (−2)</td><td>Yes</td><td>Q₀←0; restore A=1110+0011=0001</td><td class="bits">0001</td><td class="bits">0100</td></tr>
+  </table>
+  </div>
+  <p><strong>Final result:</strong> Quotient Q = <span class="bits">0100</span> = 4, Remainder A = <span class="bits">0001</span> = 1. Check: 13 = 4×3 + 1 ✓</p>
+
+  <div class="callout pitfall">
+    <span class="callout-label">More pitfalls</span>
+    <ul style="margin-bottom:0;">
+      <li>Reading <span class="mono">A</span> as unsigned when checking "A &lt; 0?" — you must interpret it as a signed (two's complement) number each time, e.g. <span class="bits">1110</span> = −2, not 14.</li>
+      <li>"Restore" means <span class="mono">A ← A + M</span> — some students mistakenly reset A back to its pre-subtraction value instead of adding M to the (negative) subtracted result. They're mathematically the same thing, but doing the addition explicitly avoids arithmetic slips.</li>
+      <li>Swapping final answer: <strong>quotient is in Q</strong>, <strong>remainder is in A</strong> — easy to get backwards under exam pressure.</li>
+      <li>Running the loop the wrong number of times — Count starts at <span class="mono">n</span> (the bit-width) and the loop runs exactly n times regardless of intermediate values.</li>
+    </ul>
+  </div>
+
+  <details class="practice">
+    <summary>Practice — trace one iteration: A=0000, M=0100 (4), and the shift just produced [A Q]=0001 0011. What happens?</summary>
+    <div class="answer">
+      A ← A − M = 0001 − 0100 = 1101 (which is −3, negative). Since A &lt; 0: Q₀ ← 0, and restore A ← 1101 + 0100 = 0001. End of this iteration: A=0001, Q keeps its shifted value with LSB=0.
+    </div>
+  </details>
+
+  <div class="callout examq">
+    <span class="callout-label">Likely question</span>
+    "Trace the restoring division algorithm for [dividend] ÷ [divisor] using n-bit registers, showing every iteration." Always draw the full table (iter / before shift / after shift / A−M / A&lt;0? / action / end A / end Q) — full marks are almost always awarded per correctly-shown row, not just for the final quotient/remainder.
+  </div>
+</section>
+
+<!-- ============ 06 MULTIPLICATION ALGORITHM ============ -->
+<section class="card" id="multiplication" data-tab="MEM[0x14]">
+  <h2>6 · Shift-and-Add Multiplication Algorithm</h2>
+  <p class="kicker">The "basic" (unoptimized), 3-register version — learn this before the optimized one.</p>
+
+  <h3 class="block-label">Theory</h3>
+  <p>Three registers: <span class="mono">Multiplicand</span>, <span class="mono">Multiplier</span>, <span class="mono">Product</span> (starts at 0). Loop 32 times (or n times for an n-bit example):</p>
+  <ol>
+    <li><strong>Test Multiplier₀</strong> (the current LSB of the Multiplier register).</li>
+    <li>If Multiplier₀ = 1: add Multiplicand to Product, store result in Product.</li>
+    <li>If Multiplier₀ = 0: do nothing to Product.</li>
+    <li><strong>Always</strong>: shift the Multiplicand register <strong>left</strong> 1 bit.</li>
+    <li><strong>Always</strong>: shift the Multiplier register <strong>right</strong> 1 bit.</li>
+    <li>Repeat until 32 (or n) repetitions are done.</li>
+  </ol>
+
+  <div class="callout good">
+    <span class="callout-label">Memory trick</span>
+    "Multiplicand grows LEFT, Multiplier shrinks RIGHT." The multiplicand doubles in value each step (shift left = ×2) to line up with the next bit position; the multiplier is being consumed one bit at a time from the bottom (shift right), so its next bit to test slides into position 0.
+  </div>
+
+  <h3 class="block-label">Worked Example — 3 × 6 = 18 (8-bit registers)</h3>
+  <p>Multiplicand = 3 = <span class="bits">0000 0011</span>, Multiplier = 6 = <span class="bits">0000 0110</span>, Product starts at <span class="bits">0000 0000</span>.</p>
+  <div class="scrollx">
+  <table class="tracetable">
+    <tr><th>Iter</th><th>Mult'0</th><th>Action</th><th>Multiplicand</th><th>Multiplier</th><th>Product</th></tr>
+    <tr><td>start</td><td>—</td><td>—</td><td class="bits">0000 0011</td><td class="bits">0000 0110</td><td class="bits">0000 0000</td></tr>
+    <tr><td>1</td><td>0</td><td>no add</td><td class="bits">0000 0110</td><td class="bits">0000 0011</td><td class="bits">0000 0000</td></tr>
+    <tr><td>2</td><td>1</td><td>Product += 0000 0110</td><td class="bits">0000 1100</td><td class="bits">0000 0001</td><td class="bits">0000 0110</td></tr>
+    <tr><td>3</td><td>1</td><td>Product += 0000 1100</td><td class="bits">0001 1000</td><td class="bits">0000 0000</td><td class="bits">0001 0010</td></tr>
+    <tr><td>4</td><td>0</td><td>no add (multiplier now 0)</td><td class="bits">0011 0000</td><td class="bits">0000 0000</td><td class="bits">0001 0010</td></tr>
+  </table>
+  </div>
+  <p><strong>Final Product = <span class="bits">0001 0010</span> = 18 ✓</strong> (further iterations would keep testing a 0 multiplier and add nothing — the loop still formally runs to 32/n repetitions, it just becomes a no-op.)</p>
+
+  <div class="callout pitfall">
+    <span class="callout-label">Common pitfalls</span>
+    <ul style="margin-bottom:0;">
+      <li>Reversing the shift directions — Multiplicand shifts <strong>left</strong>, Multiplier shifts <strong>right</strong>. Mixing these up is the single most common error on this topic.</li>
+      <li>Testing Multiplier₀ <em>after</em> shifting instead of before — the test must happen first, on the current bit, before any shifting occurs that cycle.</li>
+      <li>Forgetting that the shift steps happen <strong>every</strong> iteration regardless of whether an add occurred.</li>
+      <li>Not sizing the Multiplicand/Product registers wide enough — they need to hold the full-width product without overflow (typically double the operand width).</li>
+    </ul>
+  </div>
+
+  <div class="callout examq">
+    <span class="callout-label">Likely question</span>
+    "Trace shift-and-add multiplication for [multiplicand] × [multiplier] using n-bit registers." Same advice as division: draw the full iteration table (Mult'0 / action / Multiplicand / Multiplier / Product), don't just state the final answer.
+  </div>
+</section>
+
+<!-- ============ 07 MULTIPLICATION HARDWARE ============ -->
+<section class="card" id="mult-hardware" data-tab="MEM[0x18]">
+  <h2>7 · Multiplication Hardware Structure</h2>
+  <p class="kicker">The circuit that implements the basic algorithm above.</p>
+
+  <h3 class="block-label">Theory — the 4 components</h3>
+  <ul>
+    <li><strong>Multiplicand register — 64 bits.</strong> Shifts left each cycle. Made wide (double the 32-bit operand size) so it can keep doubling without losing bits off the top.</li>
+    <li><strong>Multiplier register — 32 bits.</strong> Shifts right each cycle; its LSB is what "Control test" examines each cycle.</li>
+    <li><strong>64-bit ALU.</strong> Adds the (shifted) Multiplicand into the Product when the current multiplier bit is 1. It's 64-bit to match the widened Multiplicand and Product.</li>
+    <li><strong>Product register — 64 bits.</strong> Accumulates the running sum; written each cycle under control of "Control test."</li>
+  </ul>
+  <p>The <strong>Control test</strong> block sequences everything: check the multiplier's current bit → decide whether to write the ALU's sum into Product → always trigger "shift Multiplicand left" and "shift Multiplier right" → repeat for 32 cycles.</p>
+
+  <div class="callout pitfall">
+    <span class="callout-label">Common pitfall</span>
+    Mixing up which register is 64-bit vs 32-bit. Only the <strong>Multiplier</strong> register stays at 32 bits (it's just being consumed/shrunk); <strong>Multiplicand and Product are both 64-bit</strong>, and the ALU doing the addition must also be 64-bit to match them.
+  </div>
+
+  <div class="callout examq">
+    <span class="callout-label">Likely question</span>
+    "Draw/label the multiplication hardware and state the width of each register/ALU, with justification." Justification is the scoring part — explain <em>why</em> Multiplicand/Product are 64-bit (to avoid overflow as the value grows/shifts) rather than just stating the number.
+  </div>
+</section>
+
+<!-- ============ 08 OPTIMIZED MULTIPLIER ============ -->
+<section class="card" id="optimized-mult" data-tab="MEM[0x1C]">
+  <h2>8 · Optimized Multiplication Algorithm</h2>
+  <p class="kicker">Same math, half the hardware — this is where exam marks are lost to careless shift-direction mistakes.</p>
+
+  <h3 class="block-label">Theory — what actually changes vs. the basic version</h3>
+  <table class="regtable">
+    <tr><th></th><th>Basic (Section 6/7)</th><th>Optimized</th></tr>
+    <tr><td>Multiplicand</td><td>64-bit, shifts <strong>left</strong> every cycle</td><td>32-bit, <strong>stationary</strong> — never shifts</td></tr>
+    <tr><td>Multiplier</td><td>separate 32-bit register, shifts right</td><td>lives in the <strong>lower half</strong> of the Product register</td></tr>
+    <tr><td>Product</td><td>64-bit, only itself is written (no shift)</td><td>64-bit, split A(upper)/Q(lower), the <strong>whole thing shifts right</strong> each cycle</td></tr>
+    <tr><td>ALU width</td><td>64-bit</td><td><strong>32-bit</strong> — this is the actual optimization</td></tr>
+    <tr><td>Add target</td><td>Product register directly</td><td>only the <strong>upper (left) half</strong> of Product</td></tr>
+    <tr><td>Tested bit</td><td>Multiplier₀ (separate register)</td><td><strong>Product₀</strong> — the LSB of the whole combined register</td></tr>
+  </table>
+
+  <p><strong>Why it works:</strong> instead of growing the Multiplicand to 64 bits and shifting it, you keep the Multiplicand fixed at 32 bits and shift the accumulating Product register right instead. This means only one register moves (not two), and the ALU only ever needs to be as wide as the operands (32-bit), not double-width — fewer components, same result.</p>
+
+  <div class="callout good">
+    <span class="callout-label">Memory trick</span>
+    Basic version: "Multiplicand walks left, Multiplier walks right, Product stays still." Optimized version: "Multiplicand stays still, Product (with multiplier tucked in its lower half) walks right." If you can say that sentence correctly in the exam, you already understand the algorithm's core idea.
+  </div>
+
+  <h3 class="block-label">Worked Example — 3 × 6 = 18 again, optimized version (4-bit halves)</h3>
+  <p>M (Multiplicand) = <span class="bits">0011</span> (3). Combined register starts as [A Q] = [<span class="bits">0000</span> | <span class="bits">0110</span>] (A=0, Q=multiplier=6).</p>
+  <div class="scrollx">
+  <table class="tracetable">
+    <tr><th>Iter</th><th>A (upper)</th><th>Q (lower)</th><th>Q₀</th><th>Action</th><th>Before shift [A Q]</th><th>After shift [A Q]</th></tr>
+    <tr><td>1</td><td class="bits">0000</td><td class="bits">0110</td><td>0</td><td>No add</td><td class="bits">0000 0110</td><td class="bits">0000 0011</td></tr>
+    <tr><td>2</td><td class="bits">0000</td><td class="bits">0011</td><td>1</td><td>A = A+M = 0000+0011 = 0011</td><td class="bits">0011 0011</td><td class="bits">0001 1001</td></tr>
+    <tr><td>3</td><td class="bits">0001</td><td class="bits">1001</td><td>1</td><td>A = A+M = 0001+0011 = 0100</td><td class="bits">0100 1001</td><td class="bits">0010 0100</td></tr>
+    <tr><td>4</td><td class="bits">0010</td><td class="bits">0100</td><td>0</td><td>No add</td><td class="bits">0010 0100</td><td class="bits">0001 0010</td></tr>
+  </table>
+  </div>
+  <p><strong>Final combined register [A Q] = <span class="bits">0001 0010</span> = 18 ✓</strong> — the whole 64-bit (here 8-bit) Product register IS the answer; there's no separate "quotient/remainder" split like in division.</p>
+
+  <div class="callout pitfall">
+    <span class="callout-label">Common pitfalls</span>
+    <ul style="margin-bottom:0;">
+      <li><strong>Shift direction confusion is the #1 mistake here</strong> — students who just finished Section 6 often keep shifting Multiplicand left out of habit. In the optimized version the Multiplicand <strong>never moves</strong>; only the combined Product register shifts, and it shifts <strong>right</strong>.</li>
+      <li>Adding into the wrong half — the addition result goes into the <strong>upper (left) half only</strong> (A), then the shift moves everything (including a bit from A down into Q) right together.</li>
+      <li>Forgetting the ALU shrinks to 32-bit — this is the actual "optimization" being tested; if asked to justify it, say the Multiplicand no longer needs to be double-width since it's never shifted/grown.</li>
+      <li>Testing "Multiplier₀" language out of habit — in the optimized version there's no separate Multiplier register; you test <strong>Product₀</strong> (bit 0 of the whole register), which happens to be sitting in Q's LSB.</li>
+    </ul>
+  </div>
+
+  <div class="callout examq">
+    <span class="callout-label">Likely question</span>
+    Two flavors show up: (1) "Trace the optimized multiplication algorithm for X × Y" — same full-table expectation as before; (2) "Explain how the optimized multiplier reduces hardware compared to the basic version" — use the comparison table above as your answer skeleton (register widths, what shifts vs. what's stationary, ALU width).
+  </div>
+</section>
+
+<!-- ============ 09 ALL PITFALLS ============ -->
+<section class="card" id="pitfalls" data-tab="MEM[0x20]">
+  <h2>9 · Every Pitfall in One Place</h2>
+  <p class="kicker">Read this list once the night before the exam — it's the fastest way to recover lost marks.</p>
+
+  <h3 class="block-label">Basics &amp; encoding</h3>
+  <ul>
+    <li>R/I/J classification: 3 registers → R; constant/offset → I; label-only jump → J.</li>
+    <li>R-type destination is <span class="mono">rd</span>; I-type destination (when present) is usually <span class="mono">rt</span>.</li>
+    <li>Shift instructions (<span class="mono">sll</span>/<span class="mono">srl</span>) read their source from <span class="mono">rt</span>, not <span class="mono">rs</span>; <span class="mono">rs</span> = 0.</li>
+    <li><span class="mono">bne</span> field order is genuinely inconsistent across your own slide deck — confirm with the instructor (see Section 3).</li>
+    <li>J-type target addresses are stored ÷ 4 (word alignment).</li>
+  </ul>
+
+  <h3 class="block-label">Field-size math</h3>
+  <ul>
+    <li>Always subtract opcode bits <em>before</em> dividing the remainder among register fields.</li>
+    <li>Use the <strong>signed</strong> max, 2^(n−1) − 1, not the unsigned 2ⁿ − 1, unless told otherwise.</li>
+  </ul>
+
+  <h3 class="block-label">Division</h3>
+  <ul>
+    <li>[A Q] shifts together as one combined register, not independently.</li>
+    <li>Check "A &lt; 0" as a signed two's-complement value.</li>
+    <li>Restoring = A ← A + M, and Q₀ ← 0 on that branch.</li>
+    <li>Quotient ends up in Q, remainder in A — don't swap them.</li>
+  </ul>
+
+  <h3 class="block-label">Multiplication (basic)</h3>
+  <ul>
+    <li>Multiplicand shifts left; Multiplier shifts right — never the other way round.</li>
+    <li>Test the current multiplier bit <em>before</em> shifting that cycle.</li>
+    <li>Shifting happens every cycle, whether or not an add happened.</li>
+  </ul>
+
+  <h3 class="block-label">Multiplication (optimized)</h3>
+  <ul>
+    <li>Multiplicand is stationary — it never shifts in this version.</li>
+    <li>Only the combined Product register shifts, and it shifts <strong>right</strong>.</li>
+    <li>The add lands in the upper half (A) only.</li>
+    <li>You test Product₀, not a separate "Multiplier₀."</li>
+    <li>ALU width drops from 64-bit to 32-bit — that's the actual optimization.</li>
+  </ul>
+</section>
+
+<!-- ============ 10 EXAM STRATEGY ============ -->
+<section class="card" id="strategy" data-tab="MEM[0x24]">
+  <h2>10 · Exam Strategy &amp; Question Patterns</h2>
+
+  <h3 class="block-label">How marks are typically distributed</h3>
+  <p>Trace-style questions (division, multiplication, optimized multiplication) are almost always graded <strong>per row/iteration</strong>, not just on the final answer. A fully correct final answer with no working shown can lose most of the marks if the examiner can't see your method. Conversely, a wrong final answer with every step shown correctly except one arithmetic slip usually keeps the majority of the marks.</p>
+
+  <h3 class="block-label">Before you write anything, on every question</h3>
+  <ol>
+    <li>Underline the bit-width (n) you're working with — write it explicitly at the top of your answer.</li>
+    <li>Copy the register-naming convention the question uses (some use A/M/Q, others use Multiplicand/Multiplier/Product) and stick to it throughout — don't switch naming mid-answer.</li>
+    <li>Draw the table header row first (columns for iteration, before/after values, decision, action) — this forces you to structure the trace correctly before you start computing.</li>
+  </ol>
+
+  <h3 class="block-label">Self-check tricks that catch most errors</h3>
+  <ul>
+    <li><strong>Division:</strong> at the end, verify dividend = quotient × divisor + remainder.</li>
+    <li><strong>Multiplication:</strong> sanity-check the final Product in decimal against multiplicand × multiplier computed normally.</li>
+    <li><strong>Field-size questions:</strong> add up all the bit-field widths you used — they must total exactly 32.</li>
+    <li><strong>Machine-code conversion:</strong> count your binary string length — it must be exactly 32 bits, no more, no less.</li>
+  </ul>
+
+  <h3 class="block-label">Night-before checklist</h3>
+  <div class="checklist">
+    <label><input type="checkbox"> Can recite the register table ($t=8–15, $s=16–23, $a=4–7, $v=2–3, $ra=31) without looking</label>
+    <label><input type="checkbox"> Can draw the R/I/J field-width diagrams from memory (6/5/5/5/5/6, 6/5/5/16, 6/26)</label>
+    <label><input type="checkbox"> Can trace restoring division for a 4-bit example start to finish, unaided</label>
+    <label><input type="checkbox"> Can trace basic shift-and-add multiplication start to finish, unaided</label>
+    <label><input type="checkbox"> Can trace the optimized multiplier and explain what's different from the basic version</label>
+    <label><input type="checkbox"> Can do a max-field-size derivation for an arbitrary register count</label>
+    <label><input type="checkbox"> Reviewed the bne inconsistency and know which convention to default to</label>
+  </div>
+</section>
+
+<!-- ============ 11 CHEAT SHEET ============ -->
+<section class="card" id="cheatsheet" data-tab="MEM[0x28]">
+  <h2>11 · One-Page Cheat Sheet</h2>
+  <p class="kicker">Last look before you walk in.</p>
+
+  <div class="twocol">
+    <div>
+      <h3 class="block-label">Registers</h3>
+      <table class="regtable">
+        <tr><th>$zero</th><td>0</td></tr>
+        <tr><th>$v0–$v1</th><td>2–3</td></tr>
+        <tr><th>$a0–$a3</th><td>4–7</td></tr>
+        <tr><th>$t0–$t7</th><td>8–15</td></tr>
+        <tr><th>$s0–$s7</th><td>16–23</td></tr>
+        <tr><th>$t8–$t9</th><td>24–25</td></tr>
+        <tr><th>$gp / $sp / $fp / $ra</th><td>28 / 29 / 30 / 31</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3 class="block-label">Opcodes / funct</h3>
+      <table class="regtable">
+        <tr><th>add</th><td>op0 f32</td></tr>
+        <tr><th>sub</th><td>op0 f34</td></tr>
+        <tr><th>and</th><td>op0 f36</td></tr>
+        <tr><th>or</th><td>op0 f37</td></tr>
+        <tr><th>nor</th><td>op0 f39</td></tr>
+        <tr><th>slt</th><td>op0 f42</td></tr>
+        <tr><th>sll / srl</th><td>op0 f0 / f2</td></tr>
+        <tr><th>jr</th><td>op0 f8</td></tr>
+        <tr><th>lw / sw</th><td>op35 / op43</td></tr>
+        <tr><th>andi / ori</th><td>op12 / op13</td></tr>
+        <tr><th>beq / bne</th><td>op4 / op5</td></tr>
+        <tr><th>j / jal</th><td>op2 / op3</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3 class="block-label">Formats</h3>
+  <p><strong>R:</strong> op(6) rs(5) rt(5) rd(5) shamt(5) funct(6) &nbsp;|&nbsp; <strong>I:</strong> op(6) rs(5) rt(5) imm(16) &nbsp;|&nbsp; <strong>J:</strong> op(6) address(26)</p>
+
+  <h3 class="block-label">Field-size formula</h3>
+  <div class="formula">bits/register = log₂(count) &nbsp;→&nbsp; leftover = 32 − opcode − (bits×fields) &nbsp;→&nbsp; max = 2^(leftover−1) − 1</div>
+
+  <h3 class="block-label">Division loop (n times)</h3>
+  <p class="mono" style="font-size:13.5px;">shift [A Q] left → A=A−M → A&lt;0 ? (Q₀=0, A=A+M) : (Q₀=1) → Count−−</p>
+
+  <h3 class="block-label">Basic multiplication loop (32 times)</h3>
+  <p class="mono" style="font-size:13.5px;">test Multiplier₀ → if 1: Product+=Multiplicand → Multiplicand shl 1 → Multiplier shr 1</p>
+
+  <h3 class="block-label">Optimized multiplication loop (32 times)</h3>
+  <p class="mono" style="font-size:13.5px;">test Product₀ → if 1: A += Multiplicand (upper half only) → shift whole [A Q] right 1</p>
+</section>
+
+</main>
+
+<footer>
+  Built for Tanvir · CSE 3313, UIU — content sourced strictly from the Week 5 &amp; Week 6 lecture slides (plus one flagged supplementary section). Good luck — trust the tables, show every step.
+  <br>
+  <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+</footer>
+
+<script>
+  // Theme toggle (in-memory only, respects system preference on load)
+  const root = document.documentElement;
+  const btn = document.getElementById('themeToggle');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if(prefersDark){ root.classList.add('dark'); btn.setAttribute('aria-pressed','true'); btn.textContent = '◑'; }
+  btn.addEventListener('click', () => {
+    const isDark = root.classList.toggle('dark');
+    btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    btn.textContent = isDark ? '◑' : '◐';
+  });
+
+  // Scroll-spy for TOC
+  const links = Array.from(document.querySelectorAll('#tocInner a'));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href')));
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const idx = sections.indexOf(entry.target);
+      if (idx === -1) return;
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        links[idx].classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach(s => s && spy.observe(s));
+</script>
+</body>
+</html>

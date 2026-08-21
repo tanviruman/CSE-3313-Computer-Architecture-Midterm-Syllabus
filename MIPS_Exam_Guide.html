@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIPS Exam Guide — CSE 3313</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12100c;
+    --bg-soft:#17140f;
+    --card-bg:#1c1913;
+    --card-bg-2:#211d15;
+    --text:#ece5d6;
+    --text-muted:#a89d87;
+    --accent:#d9a441;
+    --accent-soft:rgba(217,164,65,.13);
+    --accent-strong:#f0bd63;
+    --border:#332c20;
+    --code-bg:#0e0c08;
+    --code-text:#e8dfc8;
+    --code-comment:#8a7f68;
+    --pitfall:#c56a4a;
+    --pitfall-soft:rgba(197,106,74,.12);
+    --tip:#7f9d6c;
+    --tip-soft:rgba(127,157,108,.12);
+    --supp:#6f93b0;
+    --supp-soft:rgba(111,147,176,.13);
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --radius: 14px;
+  }
+  html.light{
+    --bg:#faf6ec;
+    --bg-soft:#f3ecdb;
+    --card-bg:#fffdf8;
+    --card-bg-2:#f6f0e2;
+    --text:#211c12;
+    --text-muted:#6d6350;
+    --accent:#b3792a;
+    --accent-soft:rgba(179,121,42,.10);
+    --accent-strong:#8f5f1e;
+    --border:#e6dcc3;
+    --code-bg:#f1e9d5;
+    --code-text:#2c2416;
+    --code-comment:#8b7c5a;
+    --pitfall:#a8462b;
+    --pitfall-soft:rgba(168,70,43,.09);
+    --tip:#4d6b3c;
+    --tip-soft:rgba(77,107,60,.09);
+    --supp:#3c6786;
+    --supp-soft:rgba(60,103,134,.09);
+    --shadow: 0 10px 30px rgba(90,70,30,.12);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    line-height:1.6;
+    transition:background .25s ease,color .25s ease;
+  }
+  a{color:var(--accent-strong);}
+  .skip-link{
+    position:absolute;left:-999px;top:0;background:var(--accent);color:#1a1508;
+    padding:10px 16px;border-radius:8px;z-index:999;font-weight:600;
+  }
+  .skip-link:focus{left:16px;top:16px;}
+
+  h1,h2,h3,h4{
+    font-family:'Instrument Serif',serif;
+    font-weight:400;
+    letter-spacing:.2px;
+    color:var(--text);
+  }
+  code, pre, .mono{font-family:'Fira Code',monospace;}
+
+  /* ===== Topbar ===== */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 28px;
+    background:var(--bg-soft);
+    border-bottom:1px solid var(--border);
+    backdrop-filter:blur(6px);
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .brand .tag{
+    font-family:'Fira Code',monospace; font-size:.68rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--accent); border:1px solid var(--accent);
+    padding:2px 8px; border-radius:999px;
+  }
+  .brand h1{font-size:1.5rem;margin:0;}
+  .brand .sub{color:var(--text-muted); font-size:.82rem;}
+  .controls{display:flex;gap:10px;align-items:center;}
+  .btn{
+    font-family:'DM Sans',sans-serif; font-weight:600; font-size:.82rem;
+    background:transparent; color:var(--text); border:1px solid var(--border);
+    padding:8px 14px; border-radius:999px; cursor:pointer;
+    transition:.18s ease all;
+  }
+  .btn:hover{border-color:var(--accent); color:var(--accent-strong);}
+  .btn:focus-visible, a:focus-visible, summary:focus-visible{
+    outline:2px solid var(--accent); outline-offset:3px;
+  }
+
+  /* ===== Layout ===== */
+  .layout{display:grid; grid-template-columns:260px 1fr; gap:0; max-width:1280px; margin:0 auto;}
+  @media (max-width:900px){ .layout{grid-template-columns:1fr;} .toc{position:static; height:auto;} }
+
+  .toc{
+    position:sticky; top:64px; align-self:start; height:calc(100vh - 64px);
+    overflow-y:auto; padding:26px 18px 60px 28px; border-right:1px solid var(--border);
+  }
+  .toc h2{font-size:1rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.1em; font-family:'DM Sans'; font-weight:700; margin-top:0;}
+  .toc ol{list-style:none; padding:0; margin:0; counter-reset:toc;}
+  .toc li{counter-increment:toc; margin-bottom:4px;}
+  .toc a{
+    display:block; text-decoration:none; color:var(--text-muted);
+    font-size:.87rem; padding:6px 10px; border-radius:8px; position:relative;
+  }
+  .toc a::before{content: counter(toc,decimal-leading-zero) " "; color:var(--accent); font-family:'Fira Code'; font-size:.75rem;}
+  .toc a:hover, .toc a:focus-visible{background:var(--accent-soft); color:var(--text);}
+
+  main{padding:32px 32px 90px;}
+  .intro{
+    background:linear-gradient(135deg,var(--card-bg),var(--card-bg-2));
+    border:1px solid var(--border); border-radius:var(--radius); padding:28px 30px; margin-bottom:34px;
+    box-shadow:var(--shadow);
+  }
+  .intro h1{font-size:2.1rem; margin:0 0 8px;}
+  .intro p{color:var(--text-muted); max-width:70ch; margin:6px 0;}
+  .scope{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+  .scope span{
+    font-size:.78rem; font-family:'Fira Code'; padding:5px 11px; border-radius:999px;
+    border:1px solid var(--border); color:var(--text-muted);
+  }
+
+  /* ===== Index card sections ===== */
+  section.card{
+    position:relative;
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:30px 32px 32px;
+    margin-bottom:30px;
+    box-shadow:var(--shadow);
+    scroll-margin-top:80px;
+  }
+  section.card::before{
+    content:attr(data-tab);
+    position:absolute; top:-13px; left:26px;
+    background:var(--accent); color:#1a1508;
+    font-family:'Fira Code',monospace; font-size:.68rem; font-weight:600;
+    letter-spacing:.08em; text-transform:uppercase;
+    padding:4px 12px; border-radius:6px 6px 0 0;
+    transform:rotate(-1.2deg);
+    box-shadow:0 3px 8px rgba(0,0,0,.25);
+  }
+  section.card h2{font-size:1.65rem; margin:6px 0 4px;}
+  section.card > .kicker{color:var(--text-muted); font-size:.85rem; margin-bottom:18px;}
+  h3.sub{font-size:1.2rem; margin:26px 0 8px; padding-top:14px; border-top:1px dashed var(--border);}
+  h3.sub:first-of-type{border-top:none; padding-top:0;}
+
+  .badge{
+    display:inline-block; font-family:'Fira Code'; font-size:.68rem; padding:3px 9px;
+    border-radius:999px; margin-left:8px; vertical-align:middle; font-weight:600;
+  }
+  .badge.slide{background:var(--accent-soft); color:var(--accent-strong); border:1px solid var(--accent);}
+  .badge.supp{background:var(--supp-soft); color:var(--supp); border:1px solid var(--supp);}
+  .badge.self{background:var(--tip-soft); color:var(--tip); border:1px solid var(--tip);}
+
+  p{margin:10px 0;}
+  ul,ol{padding-left:22px;}
+  li{margin:5px 0;}
+
+  pre{
+    background:var(--code-bg); color:var(--code-text);
+    border:1px solid var(--border); border-radius:10px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.65;
+    margin:14px 0;
+  }
+  pre .c{color:var(--code-comment);}
+  code.inline{
+    background:var(--code-bg); color:var(--code-text); padding:1px 6px; border-radius:5px; font-size:.88em;
+  }
+
+  table{border-collapse:collapse; width:100%; margin:14px 0; font-size:.88rem;}
+  th,td{border:1px solid var(--border); padding:8px 12px; text-align:left;}
+  th{background:var(--accent-soft); color:var(--text); font-family:'DM Sans'; font-weight:700;}
+  td.mono, th.mono{font-family:'Fira Code'; font-size:.82rem;}
+  tr:nth-child(even) td{background:var(--card-bg-2);}
+
+  .callout{border-radius:10px; padding:14px 18px; margin:16px 0; border:1px solid; font-size:.92rem;}
+  .callout .lbl{font-weight:700; font-family:'DM Sans'; display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:.85rem; text-transform:uppercase; letter-spacing:.04em;}
+  .callout.pitfall{background:var(--pitfall-soft); border-color:var(--pitfall); color:var(--text);}
+  .callout.pitfall .lbl{color:var(--pitfall);}
+  .callout.tip{background:var(--tip-soft); border-color:var(--tip); color:var(--text);}
+  .callout.tip .lbl{color:var(--tip);}
+  .callout.supp{background:var(--supp-soft); border-color:var(--supp); color:var(--text);}
+  .callout.supp .lbl{color:var(--supp);}
+
+  details{
+    border:1px solid var(--border); border-radius:10px; margin:14px 0; overflow:hidden; background:var(--card-bg-2);
+  }
+  summary{cursor:pointer; padding:12px 16px; font-weight:600; list-style:none; display:flex; align-items:center; gap:8px;}
+  summary::-webkit-details-marker{display:none;}
+  summary::before{content:"▸"; color:var(--accent); transition:.2s transform;}
+  details[open] summary::before{transform:rotate(90deg);}
+  details .inner{padding:0 18px 16px;}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  @media (max-width:700px){.grid2{grid-template-columns:1fr;}}
+
+  .checklist{list-style:none; padding-left:0;}
+  .checklist li{
+    padding:10px 14px; margin:8px 0; border:1px solid var(--border); border-radius:9px;
+    background:var(--card-bg-2); display:flex; gap:10px; align-items:flex-start;
+  }
+  .checklist li::before{content:"☐"; color:var(--accent); font-size:1.1rem; line-height:1.3;}
+
+  footer{
+    text-align:center; padding:40px 20px 60px; color:var(--text-muted); font-size:.85rem;
+  }
+  footer .stamp{font-family:'Instrument Serif'; font-style:italic; font-size:1.3rem; color:var(--accent-strong); margin-bottom:6px;}
+
+  @media print{
+    .toc, .topbar{display:none;}
+    section.card{break-inside:avoid; box-shadow:none;}
+    body{background:#fff; color:#000;}
+  }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to guide content</a>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="tag">Exam Prep</span>
+    <h1>MIPS Exam Guide</h1>
+    <span class="sub">CSE 3313 · Computer Architecture</span>
+  </div>
+  <div class="controls">
+    <button class="btn" onclick="window.print()" aria-label="Print this guide">Print</button>
+    <button class="btn" id="themeToggle" aria-label="Toggle light and dark theme">🌙 Dark</button>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#quickref">Quick Reference Sheet</a></li>
+      <li><a href="#basics">Topic 1 — MIPS Basics</a></li>
+      <li><a href="#branches">2a. Conditional Branches</a></li>
+      <li><a href="#chains">2b. If–Else‑If & Multi‑Condition</a></li>
+      <li><a href="#loops">2c. Loops</a></li>
+      <li><a href="#functions">2d. Functions, Args &amp; Stack</a></li>
+      <li><a href="#arrays">2e. Arrays &amp; Byte Addressing</a></li>
+      <li><a href="#bitwise">2f. Bitwise / Shift / Modulus</a></li>
+      <li><a href="#machinecode">Topic 3 — Assembly → Machine Code</a></li>
+      <li><a href="#fieldsize">Topic 4 — Max Field Size Calc</a></li>
+      <li><a href="#mock">Full Mock Question (Solved)</a></li>
+      <li><a href="#pitfalls">Master Pitfall Checklist</a></li>
+      <li><a href="#strategy">Exam‑Day Strategy</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <div class="intro">
+      <h1>Everything you need for the MIPS exam</h1>
+      <p>Ei guide ta tomar CSE 3313 lecture slides (Week 3 — Branch/Loop/Stack Pointer, C-to-MIPS conversion, and Conditional Statement Conversion) er upor base kore banano — full theory, solved examples, common pitfalls, ar exam-style question analysis, ek jaygay.</p>
+      <p>Two of your four exam topics — <strong>Assembly → Machine Code conversion</strong> and <strong>Max Field Size calculations</strong> — were not present in the three files you uploaded. Those two sections are built from standard, well-established MIPS ISA facts (register numbers, instruction formats, opcode/funct values) rather than from your slides — they're clearly flagged, so cross-check them against your own lecture notes if your professor uses different numbers.</p>
+      <div class="scope">
+        <span>📘 From your slides</span>
+        <span>➕ Supplementary (verify)</span>
+        <span>✅ Self-check (built using your taught method)</span>
+      </div>
+    </div>
+
+    <!-- ============ QUICK REFERENCE ============ -->
+    <section class="card" id="quickref" data-tab="Cheat Sheet">
+      <h2>Quick Reference Sheet</h2>
+      <p class="kicker">Keep this open in a separate tab during the exam if allowed. <span class="badge slide">From your slides</span></p>
+
+      <h3 class="sub">Register groups &amp; their job</h3>
+      <table>
+        <tr><th>Registers</th><th>Count</th><th>Purpose</th></tr>
+        <tr><td class="mono">$t0–$t9</td><td>10</td><td>Temporary — <strong>not</strong> preserved across a procedure call</td></tr>
+        <tr><td class="mono">$s0–$s7</td><td>8</td><td>Saved — callee must save/restore them if it uses them</td></tr>
+        <tr><td class="mono">$a0–$a3</td><td>4</td><td>Argument registers — caller places parameters here</td></tr>
+        <tr><td class="mono">$v0–$v1</td><td>2</td><td>Return value(s) from callee</td></tr>
+        <tr><td class="mono">$ra</td><td>1</td><td>Return address — <code class="inline">jal</code> sets it, <code class="inline">jr $ra</code> uses it to return</td></tr>
+        <tr><td class="mono">$sp</td><td>1</td><td>Stack pointer — always points to the top of the stack; stack grows <em>downward</em></td></tr>
+        <tr><td class="mono">$zero</td><td>1</td><td>Hard‑wired constant 0</td></tr>
+      </table>
+
+      <h3 class="sub">Instruction reference (the exact table from your slide)</h3>
+      <table>
+        <tr><th>Instruction</th><th>Example</th><th>Meaning</th></tr>
+        <tr><td class="mono">add</td><td class="mono">add $s1,$s2,$s3</td><td>$s1 = $s2 + $s3</td></tr>
+        <tr><td class="mono">sub</td><td class="mono">sub $s1,$s2,$s3</td><td>$s1 = $s2 − $s3</td></tr>
+        <tr><td class="mono">lw</td><td class="mono">lw $s1,100($s2)</td><td>$s1 = Memory[$s2+100]</td></tr>
+        <tr><td class="mono">sw</td><td class="mono">sw $s1,100($s2)</td><td>Memory[$s2+100] = $s1</td></tr>
+        <tr><td class="mono">and</td><td class="mono">and $s1,$s2,$s3</td><td>$s1 = $s2 &amp; $s3</td></tr>
+        <tr><td class="mono">or</td><td class="mono">or $s1,$s2,$s3</td><td>$s1 = $s2 | $s3</td></tr>
+        <tr><td class="mono">nor</td><td class="mono">nor $s1,$s2,$s3</td><td>$s1 = ~($s2 | $s3)</td></tr>
+        <tr><td class="mono">andi</td><td class="mono">andi $s1,$s2,100</td><td>$s1 = $s2 &amp; 100 (constant)</td></tr>
+        <tr><td class="mono">ori</td><td class="mono">ori $s1,$s2,100</td><td>$s1 = $s2 | 100 (constant)</td></tr>
+        <tr><td class="mono">sll</td><td class="mono">sll $s1,$s2,10</td><td>$s1 = $s2 &lt;&lt; 10</td></tr>
+        <tr><td class="mono">srl</td><td class="mono">srl $s1,$s2,10</td><td>$s1 = $s2 &gt;&gt; 10</td></tr>
+        <tr><td class="mono">beq</td><td class="mono">beq $s1,$s2,L</td><td>if ($s1==$s2) go to L</td></tr>
+        <tr><td class="mono">bne</td><td class="mono">bne $s1,$s2,L</td><td>if ($s1!=$s2) go to L</td></tr>
+        <tr><td class="mono">slt</td><td class="mono">slt $s1,$s2,$s3</td><td>$s1 = ($s2&lt;$s3) ? 1 : 0</td></tr>
+        <tr><td class="mono">slti</td><td class="mono">slti $s1,$s2,100</td><td>$s1 = ($s2&lt;100) ? 1 : 0</td></tr>
+        <tr><td class="mono">j</td><td class="mono">j L</td><td>go to L (unconditional)</td></tr>
+        <tr><td class="mono">jr</td><td class="mono">jr $ra</td><td>go to address in $ra — used for procedure return</td></tr>
+        <tr><td class="mono">jal</td><td class="mono">jal L</td><td>$ra = PC+4; go to L — used for procedure call</td></tr>
+      </table>
+
+      <div class="callout tip">
+        <div class="lbl">💡 Memorize this order</div>
+        In <code class="inline">add $d, $s, $t</code> the <strong>destination is always first</strong>. In <code class="inline">slt $d, $s, $t</code>, $d becomes 1 only if <code class="inline">$s &lt; $t</code> — the order of $s and $t decides which direction the comparison checks.
+      </div>
+    </section>
+
+    <!-- ============ TOPIC 1 BASICS ============ -->
+    <section class="card" id="basics" data-tab="Topic 1">
+      <h2>MIPS Basics</h2>
+      <p class="kicker"><span class="badge slide">From your slides</span></p>
+
+      <h3 class="sub">1. Instruction categories</h3>
+      <p>Every instruction you'll be asked about falls into one of three shapes. Recognising the shape instantly is half the battle for both C→MIPS <em>and</em> machine-code questions.</p>
+      <table>
+        <tr><th>Type</th><th>Used for</th><th>Examples</th></tr>
+        <tr><td><strong>R-type</strong></td><td>Register-to-register arithmetic/logic</td><td class="mono">add, sub, and, or, nor, slt, sll, srl, jr</td></tr>
+        <tr><td><strong>I-type</strong></td><td>One immediate/constant operand, or memory access, or branch</td><td class="mono">addi, andi, ori, slti, lw, sw, beq, bne</td></tr>
+        <tr><td><strong>J-type</strong></td><td>Unconditional jump to a target address</td><td class="mono">j, jal</td></tr>
+      </table>
+
+      <h3 class="sub">2. Byte-addressable memory (why everything is ×4)</h3>
+      <p>MIPS memory is byte-addressable, but a register/word is 32 bits = <strong>4 bytes</strong>. So consecutive array elements sit 4 bytes apart:</p>
+      <pre>@0x1000 → A[0]
+@0x1004 → A[1]
+@0x1008 → A[2]
+@0x100C → A[3]
+@0x1010 → A[4]</pre>
+      <p>General rule: <code class="inline">address of A[k] = base(A) + 4×k</code>. This single idea drives array indexing, stack offsets, and branch/jump address math — it shows up in every topic.</p>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Students forget the ×4 and use the raw index as the byte offset. <code class="inline">A[8]</code> is <strong>not</strong> at offset 8 — it's at offset <code class="inline">8×4 = 32</code>.
+      </div>
+
+      <h3 class="sub">3. Caller vs Callee register discipline</h3>
+      <p>The calling program (<strong>caller</strong>) puts parameter values in <code class="inline">$a0–$a3</code> and uses <code class="inline">jal X</code> to jump to procedure X (the <strong>callee</strong>). The callee performs the calculation, places the result in <code class="inline">$v0–$v1</code>, and returns using <code class="inline">jr $ra</code>.</p>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Mixing up which registers need saving. $t-registers can be clobbered freely by anyone — <strong>never assume a $t register survives a function call.</strong> $s-registers are protected — if a function uses them, it must <code class="inline">sw</code> them at the start and <code class="inline">lw</code> them back before returning.
+      </div>
+    </section>
+
+    <!-- ============ 2a BRANCHES ============ -->
+    <section class="card" id="branches" data-tab="Topic 2a">
+      <h2>C → MIPS: Conditional Branches</h2>
+      <p class="kicker"><span class="badge slide">From your slides</span> — this is the highest-yield topic. Master the "master pattern" below and every if/else variant becomes mechanical.</p>
+
+      <h3 class="sub">The two branch-building blocks</h3>
+      <table>
+        <tr><th>Instruction</th><th>Meaning</th></tr>
+        <tr><td class="mono">beq $x,$y,L</td><td>jump to L only if $x == $y</td></tr>
+        <tr><td class="mono">bne $x,$y,L</td><td>jump to L only if $x != $y</td></tr>
+        <tr><td class="mono">slt $t,$x,$y</td><td>$t = 1 if $x &lt; $y, else $t = 0 (this is your only "less than" tool)</td></tr>
+      </table>
+      <p><code class="inline">beq</code>/<code class="inline">bne</code> can only test <strong>equal</strong> or <strong>not-equal</strong>. To test <code class="inline">&lt;</code>, <code class="inline">&lt;=</code>, <code class="inline">&gt;</code>, <code class="inline">&gt;=</code> you must first compute a 0/1 flag with <code class="inline">slt</code>, then branch on that flag with beq/bne.</p>
+
+      <h3 class="sub">Worked example 1 — equality (==)</h3>
+      <p><code class="inline">if (i==j) f=g+h; else f=g-h;</code> &nbsp; (f=$s0, g=$s1, h=$s2, i=$s3, j=$s4)</p>
+      <pre>beq  $s3, $s4, IF_PART   <span class="c"># if i==j, branch to IF_PART</span>
+ELSE_PART:
+  sub  $s0, $s1, $s2     <span class="c"># f = g - h</span>
+  j    END_IF             <span class="c"># jump past IF_PART</span>
+IF_PART:
+  add  $s0, $s1, $s2     <span class="c"># f = g + h</span>
+END_IF:</pre>
+
+      <h3 class="sub">Worked example 2 — less-than (&lt;)</h3>
+      <p><code class="inline">if (i&lt;j) f=g+h; else f=g-h;</code></p>
+      <pre>slt  $t0, $s3, $s4     <span class="c"># t0 = 1 if i<j, else 0</span>
+beq  $t0, $zero, Else  <span class="c"># if t0==0 (i>=j), go to Else</span>
+  add $s0, $s1, $s2
+  j    Exit
+Else:
+  sub $s0, $s1, $s2
+Exit:</pre>
+
+      <h3 class="sub">The master pattern for &lt;, &lt;=, &gt;, &gt;= (most reliable method)</h3>
+      <p>Doc 3 (Conditional Statement Conversion) shows the rigorous, exam-safe recipe. Assume <code class="inline">a=$s1, b=$s2, c=$s3</code>.</p>
+      <div class="grid2">
+        <div>
+          <p><strong>a &lt; b</strong> — test directly:</p>
+          <pre>slt $t0, $s1, $s2   <span class="c"># a first, b second</span>
+beq $t0, $zero, label2  <span class="c"># false → else</span>
+label1: add $s3,$s1,$s2  <span class="c"># true branch</span>
+j end
+label2: sub $s3,$s1,$s2
+end:</pre>
+        </div>
+        <div>
+          <p><strong>a &gt; b</strong> — test the reverse (b &lt; a):</p>
+          <pre>slt $t0, $s2, $s1   <span class="c"># b first, a second!</span>
+beq $t0, $zero, label2
+label1: add $s3,$s1,$s2  <span class="c"># true branch (a>b)</span>
+j end
+label2: sub $s3,$s1,$s2
+end:</pre>
+        </div>
+        <div>
+          <p><strong>a &lt;= b</strong> — negate: test (b &lt; a), branch <em>true</em> to the else/false side:</p>
+          <pre>slt $t0, $s2, $s1   <span class="c"># checks b<a, i.e. a>b</span>
+beq $t0, $zero, label1  <span class="c"># if NOT(a>b) → a<=b is TRUE</span>
+label2: sub $s3,$s1,$s2  <span class="c"># a>b → false branch</span>
+j end
+label1: add $s3,$s1,$s2  <span class="c"># a<=b → true branch</span>
+end:</pre>
+        </div>
+        <div>
+          <p><strong>a &gt;= b</strong> — negate: test (a &lt; b), branch <em>true</em> to the else/false side:</p>
+          <pre>slt $t0, $s1, $s2   <span class="c"># checks a<b</span>
+bne $t0, $zero, label1  <span class="c"># if a<b → jump to false branch</span>
+label2: add $s3,$s1,$s2  <span class="c"># a>=b → true branch</span>
+j end
+label1: sub $s3,$s1,$s2  <span class="c"># a<b → false branch</span>
+end:</pre>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <div class="lbl">💡 How to derive any comparison in 10 seconds</div>
+        1) Decide which operand goes <strong>first</strong> into <code class="inline">slt</code> — for &lt; and &gt; you can test directly (swap operand order for &gt;). For &lt;= and &gt;=, test the <em>opposite strict</em> comparison, because <code class="inline">a&lt;=b</code> is logically the same as <code class="inline">NOT(b&lt;a)</code>.<br>
+        2) Decide <code class="inline">beq</code> vs <code class="inline">bne</code> based on which flag value (0 or 1) should trigger the jump to the <em>false/else</em> block.
+      </div>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall — a real trap from your own slide</div>
+        The slide's solution for <code class="inline">i&lt;=j</code> reuses the exact same code as <code class="inline">i&lt;j</code> (<code class="inline">slt $t0,$s3,$s4</code>) without adjusting for the equality case. Compare that to Doc 3's rigorous method above, which correctly negates the comparison for &lt;= and &gt;=. <strong>If your professor's exam question matches a slide example exactly, reproduce the slide's exact taught pattern</strong> for full marks — but if you're asked to reason about correctness or handle a &lt;=/&gt;= case from scratch, use the Doc 3 negation method, since it's actually correct for the equality edge case.
+      </div>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Forgetting the unconditional <code class="inline">j end</code> (or <code class="inline">j Exit</code>) at the end of the true/if branch. Without it, execution "falls through" into the else block and runs <em>both</em> branches — this is one of the most common marks lost in this topic.
+      </div>
+    </section>
+
+    <!-- ============ 2b CHAINS ============ -->
+    <section class="card" id="chains" data-tab="Topic 2b">
+      <h2>C → MIPS: If–Else-If Chains &amp; Multiple Conditions</h2>
+      <p class="kicker"><span class="badge slide">From your slides</span> (Doc 3)</p>
+
+      <h3 class="sub">Chained conditions: if / else‑if / else</h3>
+      <p><code class="inline">if(a&gt;b){c=a+b;} else if(a==b){c=a|b;} else {c=a-b;} c=a&amp;b;</code></p>
+      <p>Idea: check the <code class="inline">if</code> condition first. If false, check the <code class="inline">else-if</code> condition. If that's also false, fall through to <code class="inline">else</code>. Continue this chain for as many <code class="inline">else if</code>s as needed.</p>
+      <pre>slt  $t0, $s2, $s1        <span class="c"># t0=1 if b<a (i.e. a>b)</span>
+bne  $t0, $zero, label1   <span class="c"># a>b is true → go straight to label1</span>
+beq  $s1, $s2, label2     <span class="c"># else check a==b</span>
+label3:
+  sub $s3, $s1, $s2       <span class="c"># else branch</span>
+  j end
+label2:
+  or  $s3, $s1, $s2       <span class="c"># a==b branch</span>
+  j end
+label1:
+  add $s3, $s1, $s2       <span class="c"># a>b branch</span>
+end:
+  and $s3, $s1, $s2       <span class="c"># c = a & b (always runs)</span></pre>
+
+      <h3 class="sub">Multiple conditions with &amp;&amp;</h3>
+      <p><code class="inline">if(a&lt;b && b&lt;c){c=a+b;} else {c=a-b;}</code></p>
+      <pre>slt $t0, $s1, $s2   <span class="c"># t0 = (a<b)</span>
+slt $t1, $s2, $s3   <span class="c"># t1 = (b<c)</span>
+and $t2, $t0, $t1   <span class="c"># t2 = 1 only if BOTH true</span>
+bne $t2, $zero, Label1  <span class="c"># if t2==1, take the true branch</span>
+Label2:
+  sub $s3, $s1, $s2   <span class="c"># AND failed → else</span>
+  j end
+Label1:
+  add $s3, $s1, $s2   <span class="c"># both conditions true</span>
+end:</pre>
+
+      <div class="callout tip">
+        <div class="lbl">💡 Key insight</div>
+        Each <code class="inline">&amp;&amp;</code> condition becomes its own <code class="inline">slt</code>, and you combine the 0/1 results with a bitwise <code class="inline">and</code>. For <code class="inline">||</code> (OR) you'd combine the flags with <code class="inline">or</code> instead — same idea, not shown on your slides but logically consistent.
+      </div>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        In a 3-way chain, students often forget the <code class="inline">j end</code> after the <strong>first two</strong> branches (label3/label2), causing fall-through into the next label's code. Every branch except the very last one before <code class="inline">end:</code> needs its own unconditional jump.
+      </div>
+    </section>
+
+    <!-- ============ 2c LOOPS ============ -->
+    <section class="card" id="loops" data-tab="Topic 2c">
+      <h2>C → MIPS: Loops</h2>
+      <p class="kicker"><span class="badge slide">From your slides</span></p>
+
+      <h3 class="sub">While loop</h3>
+      <p><code class="inline">while(save[5]==k) i++;</code> &nbsp; (i=$s0, k=$s1, save (base)=$s2)</p>
+      <pre>Loop:
+  lw   $t0, 20($s2)   <span class="c"># save[5] → offset = 5×4 = 20</span>
+  bne  $t0, $s1, Exit <span class="c"># if save[5] != k, exit loop</span>
+  addi $s0, $s0, 1    <span class="c"># i++</span>
+  j    Loop
+Exit:</pre>
+
+      <div class="callout tip">
+        <div class="lbl">💡 Loop skeleton to memorize</div>
+        1) <strong>Label:</strong> mark the top of the loop.<br>
+        2) <strong>Test:</strong> compute/branch on the exit condition — usually the negated condition, branching <em>out</em> when the while-condition becomes false.<br>
+        3) <strong>Body:</strong> the loop's statements.<br>
+        4) <strong>Jump back</strong> to the label.<br>
+        5) <strong>Exit label</strong> after the jump-back.
+      </div>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Using <code class="inline">beq</code> instead of <code class="inline">bne</code> (or vice-versa) for the exit test. Remember: the branch instruction fires to <strong>exit</strong> the loop, so it should trigger on the <em>opposite</em> of the while-condition. <code class="inline">while(save[5]==k)</code> keeps looping while equal, so you exit with <code class="inline">bne</code> (not-equal → leave).
+      </div>
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Forgetting the array index × 4 when computing the offset for <code class="inline">save[5]</code> — it's <code class="inline">20($s2)</code>, not <code class="inline">5($s2)</code>.
+      </div>
+    </section>
+
+    <!-- ============ 2d FUNCTIONS ============ -->
+    <section class="card" id="functions" data-tab="Topic 2d">
+      <h2>C → MIPS: Functions, Arguments &amp; the Stack</h2>
+      <p class="kicker"><span class="badge slide">From your slides</span> — this is the longest worked example in your deck; know it cold.</p>
+
+      <h3 class="sub">The full function example</h3>
+      <pre>int function(int g, int h, int i, int j) {
+    int f, a, b = 20, c = 30;
+    a = b + c;
+    f = (g + h) - (i + j);
+    f = a + f;
+    return f;
+}</pre>
+      <p>Arguments arrive in <code class="inline">$a0–$a3</code> (g,h,i,j). Compiler assigns: f=$s0, a=$s1, b=$s2, c=$s3.</p>
+
+      <h3 class="sub">Step-by-step derivation (exactly as taught)</h3>
+      <pre>addi $s2, $zero, 20     <span class="c"># b = 20</span>
+addi $s3, $zero, 30     <span class="c"># c = 30</span>
+add  $s1, $s2, $s3      <span class="c"># a = b + c</span>
+add  $t0, $a0, $a1      <span class="c"># t0 = g + h</span>
+add  $t1, $a2, $a3      <span class="c"># t1 = i + j</span>
+sub  $s0, $t0, $t1      <span class="c"># f = (g+h) - (i+j)</span>
+add  $s0, $s1, $s0      <span class="c"># f = a + f</span>
+add  $v0, $s0, $zero    <span class="c"># return f  →  $v0 = f</span></pre>
+
+      <div class="callout tip">
+        <div class="lbl">💡 Pattern for returning a value</div>
+        <code class="inline">return f;</code> always becomes <code class="inline">add $v0, f_register, $zero</code> — this is MIPS's way of "copying" a register (there's no dedicated move instruction).
+      </div>
+
+      <h3 class="sub">Saving registers on the stack</h3>
+      <p>Two reasons you'll be tested on: (1) preserve register values a caller was using before a call, so they can be restored after, and (2) store local variables that don't fit in registers.</p>
+      <p><code class="inline">$sp</code> always points to the top of the stack. The stack <strong>grows downward</strong> — allocating space means <em>subtracting</em> from $sp.</p>
+
+      <h3 class="sub">Worked stack demonstration (the exact slide example)</h3>
+      <p>4 local variables (f, a, b, c) × 4 bytes each = <strong>16 bytes</strong> to allocate.</p>
+      <pre>addi $sp, $sp, -16   <span class="c"># allocate 16 bytes (4 slots)</span>
+sw   $s0, 12($sp)    <span class="c"># save f</span>
+sw   $s1, 8($sp)     <span class="c"># save a</span>
+sw   $s2, 4($sp)     <span class="c"># save b</span>
+sw   $s3, 0($sp)     <span class="c"># save c</span></pre>
+
+      <div class="callout tip">
+        <div class="lbl">💡 Why the offsets go 12, 8, 4, 0 (not 0, 4, 8, 12)</div>
+        $sp points to the <em>lowest</em> address of the newly-allocated block after the subtract. The slide fills the block from the highest offset downward (12→8→4→0) — either direction is logically fine as long as you're consistent and later reload from the same offsets, but replicate the slide's exact order for full marks if your exam mirrors it.
+      </div>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Full marks questions often expect you to <strong>restore</strong> the saved registers with matching <code class="inline">lw</code> instructions and <code class="inline">addi $sp, $sp, +16</code> before <code class="inline">jr $ra</code> at the end of the function — the slide's "partial solution" stops at saving, but a complete function must also clean up the stack before returning.
+      </div>
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Getting the allocation size wrong. Count local variables (not parameters — those are already in $a0–$a3/registers) and multiply by 4. Here: f, a, b, c = 4 variables × 4 bytes = 16.
+      </div>
+    </section>
+
+    <!-- ============ 2e ARRAYS ============ -->
+    <section class="card" id="arrays" data-tab="Topic 2e">
+      <h2>C → MIPS: Arrays &amp; Byte Addressing</h2>
+      <p class="kicker"><span class="badge slide">From your slides</span></p>
+
+      <h3 class="sub">Syntax you must know cold</h3>
+      <table>
+        <tr><th>Purpose</th><th>Syntax</th><th>Meaning</th></tr>
+        <tr><td>Load</td><td class="mono">lw $t, offset($base)</td><td>$t = Memory[$base + offset]</td></tr>
+        <tr><td>Store</td><td class="mono">sw $t, offset($base)</td><td>Memory[$base + offset] = $t</td></tr>
+        <tr><td>Add</td><td class="mono">add $d, $s1, $s2</td><td>$d = $s1 + $s2</td></tr>
+      </table>
+
+      <h3 class="sub">Worked example — constant index</h3>
+      <p><code class="inline">A[12] = h + A[8];</code> &nbsp; (h=$s2, A base=$s3)</p>
+      <pre>lw  $t0, 32($s3)   <span class="c"># A[8]: offset = 8×4 = 32</span>
+add $t0, $s2, $t0  <span class="c"># t0 = h + A[8]</span>
+sw  $t0, 48($s3)   <span class="c"># A[12]: offset = 12×4 = 48, store result</span></pre>
+
+      <h3 class="sub">Worked example — variable index</h3>
+      <p><code class="inline">h = 230; A[10] = h + B[i];</code> &nbsp; (A base=$s0, B base=$s1, h=$s2, i=$s3)</p>
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Critical rule</div>
+        You <strong>cannot</strong> write <code class="inline">i*4($s1)</code> as an offset — MIPS offset fields only accept a constant literal, never "register × constant". When the index is a <em>variable</em>, you must compute the byte offset yourself using a shift, then add it to the base register to build the effective address.
+      </div>
+      <pre>addi $s2, $zero, 230   <span class="c"># h = 230</span>
+sll  $t0, $s3, 2       <span class="c"># t0 = i × 4  (shift left 2 = multiply by 4)</span>
+add  $t1, $s1, $t0     <span class="c"># t1 = address of B[i]</span>
+lw   $t2, 0($t1)       <span class="c"># t2 = B[i]</span>
+add  $t3, $s2, $t2     <span class="c"># t3 = h + B[i]</span>
+sll  $t4, $zero, 2     <span class="c"># (A[10] has constant index → just use literal offset)</span>
+sw   $t3, 40($s0)      <span class="c"># A[10]: offset = 10×4 = 40</span></pre>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Register mismatch trap in this exact slide — read carefully</div>
+        Your slide's own answer for this problem writes <code class="inline">addi $t0,$zero,230</code> and <code class="inline">sll $t2,$t1,2</code> — using <code class="inline">$t0</code>/<code class="inline">$t1</code> even though the problem statement assigns <code class="inline">h=$s2</code> and <code class="inline">i=$s3</code>. This looks like a copy-paste inconsistency in the source slide. <strong>In your own exam answer, stay consistent with whatever register assignment the question gives you</strong> — don't silently swap in different registers partway through, even if a slide example does.
+      </div>
+
+      <h3 class="sub">Self-check — the slide's unsolved practice problem <span class="badge self">Self-check, built with your taught method</span></h3>
+      <p><code class="inline">h = 255; A[j] = h + B[i];</code> &nbsp; (A base=$s0, B base=$s1, h=$s2, i=$s3, j=$s4) — this exact problem is left unsolved at the end of your slide deck. Here's the solution using the identical method taught above (both index <em>and</em> destination are variables this time):</p>
+      <details>
+        <summary>Reveal solution — try it yourself first</summary>
+        <div class="inner">
+<pre>addi $s2, $zero, 255   <span class="c"># h = 255</span>
+sll  $t0, $s3, 2       <span class="c"># t0 = i × 4</span>
+add  $t1, $s1, $t0     <span class="c"># t1 = address of B[i]</span>
+lw   $t2, 0($t1)       <span class="c"># t2 = B[i]</span>
+add  $t3, $s2, $t2     <span class="c"># t3 = h + B[i]</span>
+sll  $t4, $s4, 2       <span class="c"># t4 = j × 4</span>
+add  $t5, $s0, $t4     <span class="c"># t5 = address of A[j]</span>
+sw   $t3, 0($t5)       <span class="c"># A[j] = h + B[i]</span></pre>
+        </div>
+      </details>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        When <strong>both</strong> the source and destination use a variable index, you need <em>two separate</em> address computations (shift + add) — one per array. Don't try to reuse the same temp register for both addresses.
+      </div>
+    </section>
+
+    <!-- ============ 2f BITWISE ============ -->
+    <section class="card" id="bitwise" data-tab="Topic 2f">
+      <h2>C → MIPS: Bitwise, Shift &amp; Modulus</h2>
+      <p class="kicker"><span class="badge slide">From your slides</span></p>
+
+      <h3 class="sub">AND / OR / NOR</h3>
+      <pre><span class="c">// int result = a & b;   (a=$s1, b=$s2, result=$s3)</span>
+and $s3, $s1, $s2
+
+<span class="c">// int result = a | b;</span>
+or  $s3, $s1, $s2
+
+<span class="c">// int result = ~(a | b);   (bitwise NOR)</span>
+nor $s3, $s1, $s2</pre>
+
+      <div class="callout tip">
+        <div class="lbl">💡 The NOT trick</div>
+        MIPS has no dedicated "NOT" instruction. To get <code class="inline">~x</code>, use <code class="inline">nor $d, $x, $zero</code> — since <code class="inline">x | 0 = x</code>, this computes <code class="inline">~(x|0) = ~x</code>.
+      </div>
+
+      <h3 class="sub">AND-immediate / OR-immediate</h3>
+      <p>Use the <strong>"i" suffix</strong> only when the second operand is a literal constant, not another register.</p>
+      <pre><span class="c">// int and_result = a & 255;  int or_result = a | 256;</span>
+andi $t1, $t0, 255   <span class="c"># and_result = a & 255</span>
+ori  $t2, $t0, 256   <span class="c"># or_result  = a | 256</span></pre>
+
+      <h3 class="sub">Shift operations</h3>
+      <p><code class="inline">sll</code> = multiply by 2ⁿ (shift left). <code class="inline">srl</code> = divide by 2ⁿ, unsigned (shift right, zero-fill).</p>
+      <pre><span class="c">// int left = a << 2;  int right = a >> 1;</span>
+sll $t1, $t0, 2   <span class="c"># left = a << 2</span>
+srl $t2, $t0, 1   <span class="c"># right = a >> 1</span></pre>
+
+      <h3 class="sub">Modulus by a power of 2</h3>
+      <p>Formula from your slide: <code class="inline">a % 2ⁿ = a − ((a &gt;&gt; n) &lt;&lt; n)</code> — shift out the lower n bits, shift them back, subtract to isolate the remainder.</p>
+      <pre><span class="c">// int c = a % 16;   (a=$s0, c=$s1, n=4 since 2^4=16)</span>
+srl $t0, $s0, 4   <span class="c"># t0 = a >> 4</span>
+sll $t1, $t0, 4   <span class="c"># t1 = (a >> 4) << 4</span>
+sub $s1, $t0, $t1 <span class="c"># ⚠ see pitfall below</span></pre>
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall — check this against your slide carefully</div>
+        The final subtract must be <code class="inline">$s0 − $t1</code> (original a minus the shifted-back value), not <code class="inline">$t0 − $t1</code>. Your slide literally writes <code class="inline">sub $s1,$t0,$t1</code>, which would compute <code class="inline">(a&gt;&gt;4) − ((a&gt;&gt;4)&lt;&lt;4)</code> instead of <code class="inline">a − ((a&gt;&gt;4)&lt;&lt;4)</code>. Reproduce your professor's exact line for slide-matching questions, but if you're asked to derive modulus from scratch, subtract from the <strong>original</strong> value ($s0), not the shifted copy ($t0).
+      </div>
+
+      <h3 class="sub">Full worked practice problem (from your slides)</h3>
+      <p><code class="inline">int x=5, y=3, z=7;</code> → x=$t0, y=$t1, z=$t2, a=$t3, b=$t4, c=$t5</p>
+      <pre><span class="c">// int a = ~(x | y);            NOR</span>
+nor $t3, $t0, $t1
+
+<span class="c">// int b = (x & 24) << 2;       AND-immediate then shift</span>
+andi $t7, $t0, 24     <span class="c"># t7 = x & 24</span>
+sll  $t4, $t7, 2      <span class="c"># b = t7 << 2</span>
+
+<span class="c">// int c = y | (z << 1);        shift then OR</span>
+sll $t6, $t2, 1       <span class="c"># t6 = z << 1</span>
+or  $t5, $t1, $t6      <span class="c"># c = y | t6</span></pre>
+
+      <div class="callout tip">
+        <div class="lbl">💡 Why 24 and not z?</div>
+        The problem statement on this slide changes mid-way from <code class="inline">x &amp; z</code> to <code class="inline">x &amp; 24</code> specifically to demonstrate <code class="inline">andi</code> with a literal. <strong>Rule of thumb:</strong> if you see <code class="inline">x &amp; z</code> where z is a variable/register, you must use plain <code class="inline">and $d,$s,$t</code> (three registers) — <code class="inline">andi</code> is only legal when one operand is a hard-coded constant.
+      </div>
+    </section>
+
+    <!-- ============ TOPIC 3 MACHINE CODE ============ -->
+    <section class="card" id="machinecode" data-tab="Topic 3">
+      <h2>MIPS Assembly → Machine Code</h2>
+      <p class="kicker"><span class="badge supp">Supplementary — not in your uploaded slides. Standard MIPS ISA encoding (Patterson &amp; Hennessy convention, the same textbook your instruction-reference table follows). Cross-check against your own lecture notes for this specific topic.</span></p>
+
+      <div class="callout supp">
+        <div class="lbl">📎 Note</div>
+        None of your three uploaded files covered machine-code encoding, so this section is built from the standard MIPS specification rather than your course slides. If your professor supplied a different opcode/funct table in a separate lecture, use that table's numbers instead — the <em>method</em> below will still be identical.
+      </div>
+
+      <h3 class="sub">Step 1 — Know your three instruction formats</h3>
+      <table>
+        <tr><th>Format</th><th>Field layout (32 bits total)</th></tr>
+        <tr><td><strong>R-type</strong></td><td class="mono">opcode(6) | rs(5) | rt(5) | rd(5) | shamt(5) | funct(6)</td></tr>
+        <tr><td><strong>I-type</strong></td><td class="mono">opcode(6) | rs(5) | rt(5) | immediate(16)</td></tr>
+        <tr><td><strong>J-type</strong></td><td class="mono">opcode(6) | address(26)</td></tr>
+      </table>
+
+      <h3 class="sub">Step 2 — Register number table</h3>
+      <table>
+        <tr><th>Register</th><th>#</th><th>Register</th><th>#</th><th>Register</th><th>#</th><th>Register</th><th>#</th></tr>
+        <tr><td class="mono">$zero</td><td>0</td><td class="mono">$a0–$a3</td><td>4–7</td><td class="mono">$s0–$s7</td><td>16–23</td><td class="mono">$gp</td><td>28</td></tr>
+        <tr><td class="mono">$at</td><td>1</td><td class="mono">$t0–$t7</td><td>8–15</td><td class="mono">$t8–$t9</td><td>24–25</td><td class="mono">$sp</td><td>29</td></tr>
+        <tr><td class="mono">$v0–$v1</td><td>2–3</td><td></td><td></td><td class="mono">$k0–$k1</td><td>26–27</td><td class="mono">$fp / $ra</td><td>30 / 31</td></tr>
+      </table>
+
+      <h3 class="sub">Step 3 — Opcode / funct values you'll actually need</h3>
+      <table>
+        <tr><th>Instruction</th><th>Type</th><th>Opcode</th><th>Funct (R-type only)</th></tr>
+        <tr><td class="mono">add</td><td>R</td><td>000000</td><td>100000</td></tr>
+        <tr><td class="mono">sub</td><td>R</td><td>000000</td><td>100010</td></tr>
+        <tr><td class="mono">and</td><td>R</td><td>000000</td><td>100100</td></tr>
+        <tr><td class="mono">or</td><td>R</td><td>000000</td><td>100101</td></tr>
+        <tr><td class="mono">nor</td><td>R</td><td>000000</td><td>100111</td></tr>
+        <tr><td class="mono">slt</td><td>R</td><td>000000</td><td>101010</td></tr>
+        <tr><td class="mono">sll</td><td>R</td><td>000000</td><td>000000</td></tr>
+        <tr><td class="mono">srl</td><td>R</td><td>000000</td><td>000010</td></tr>
+        <tr><td class="mono">jr</td><td>R</td><td>000000</td><td>001000</td></tr>
+        <tr><td class="mono">addi</td><td>I</td><td>001000</td><td>—</td></tr>
+        <tr><td class="mono">andi</td><td>I</td><td>001100</td><td>—</td></tr>
+        <tr><td class="mono">ori</td><td>I</td><td>001101</td><td>—</td></tr>
+        <tr><td class="mono">slti</td><td>I</td><td>001010</td><td>—</td></tr>
+        <tr><td class="mono">lw</td><td>I</td><td>100011</td><td>—</td></tr>
+        <tr><td class="mono">sw</td><td>I</td><td>101011</td><td>—</td></tr>
+        <tr><td class="mono">beq</td><td>I</td><td>000100</td><td>—</td></tr>
+        <tr><td class="mono">bne</td><td>I</td><td>000101</td><td>—</td></tr>
+        <tr><td class="mono">j</td><td>J</td><td>000010</td><td>—</td></tr>
+        <tr><td class="mono">jal</td><td>J</td><td>000011</td><td>—</td></tr>
+      </table>
+
+      <h3 class="sub">Worked example — R-type</h3>
+      <p>Encode <code class="inline">add $s3, $s1, $s2</code> (verified with a bit-accurate calculation):</p>
+      <pre>rs = $s1 = 17 = 10001
+rt = $s2 = 18 = 10010
+rd = $s3 = 19 = 10011
+shamt = 0 = 00000
+funct(add) = 100000
+
+opcode | rs    | rt    | rd    | shamt | funct
+000000 | 10001 | 10010 | 10011 | 00000 | 100000
+
+Binary : 000000 10001 10010 10011 00000 100000
+Hex    : 0x02329820</pre>
+
+      <h3 class="sub">Worked example — I-type</h3>
+      <p>Encode <code class="inline">lw $t0, 32($s3)</code>:</p>
+      <pre>opcode(lw) = 100011
+rs = $s3 = 19 = 10011
+rt = $t0 = 8  = 01000
+immediate = 32 = 0000000000100000  (16 bits)
+
+Binary : 100011 10011 01000 0000000000100000
+Hex    : 0x8E680020</pre>
+
+      <h3 class="sub">Worked example — J-type</h3>
+      <p>Encode <code class="inline">j 0x00400020</code> (a jump target address):</p>
+      <pre>1. Drop the target's lowest 2 bits (they're always 00 — word aligned)
+2. Take the next 26 bits as the address field
+3. opcode(j) = 000010
+
+target        = 0x00400020
+target >> 2   = word address, placed into the 26-bit field
+Binary : 000010 00000100000000000000001000
+Hex    : 0x08100008</pre>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        R-type field <strong>order</strong> is <code class="inline">rs, rt, rd</code> — but in assembly you <em>write</em> <code class="inline">add $rd, $rs, $rt</code> (destination first!). Students frequently put the destination register's number into the rs slot by mistake when hand-encoding.
+      </div>
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Forgetting to sign-extend negative immediates in I-type instructions like <code class="inline">addi</code>/<code class="inline">slti</code> — a negative constant needs its 16-bit two's-complement form, not a naive binary conversion of the magnitude.
+      </div>
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Branch/jump target fields store <strong>word</strong> addresses, not byte addresses — always divide the byte distance by 4 (equivalently, drop the low 2 bits) before placing it in the field.
+      </div>
+    </section>
+
+    <!-- ============ TOPIC 4 FIELD SIZE ============ -->
+    <section class="card" id="fieldsize" data-tab="Topic 4">
+      <h2>Maximum Field Size Calculations</h2>
+      <p class="kicker"><span class="badge supp">Supplementary — not in your uploaded slides. Standard bit-field arithmetic; cross-check against your own lecture notes for this specific topic.</span></p>
+
+      <h3 class="sub">The one formula this whole topic is built on</h3>
+      <p>An <strong>n-bit unsigned field</strong> can represent <code class="inline">2ⁿ</code> distinct values, from 0 to <code class="inline">2ⁿ − 1</code>. An <strong>n-bit signed (two's-complement) field</strong> ranges from <code class="inline">−2ⁿ⁻¹</code> to <code class="inline">2ⁿ⁻¹ − 1</code>.</p>
+
+      <table>
+        <tr><th>Field</th><th>Width</th><th>Max distinct values</th><th>Practical meaning</th></tr>
+        <tr><td>opcode</td><td>6 bits</td><td>2⁶ = 64</td><td>Up to 64 distinct instruction opcodes</td></tr>
+        <tr><td>register (rs/rt/rd)</td><td>5 bits</td><td>2⁵ = 32</td><td>Exactly matches MIPS's 32 general-purpose registers</td></tr>
+        <tr><td>shamt</td><td>5 bits</td><td>2⁵ = 32 (0–31)</td><td>Max shift amount = 31 bits</td></tr>
+        <tr><td>funct</td><td>6 bits</td><td>2⁶ = 64</td><td>Up to 64 distinct R-type operations sharing one opcode</td></tr>
+        <tr><td>I-type immediate (unsigned)</td><td>16 bits</td><td>0 to 65,535</td><td>Used by andi/ori — treated as unsigned constant</td></tr>
+        <tr><td>I-type immediate (signed)</td><td>16 bits</td><td>−32,768 to 32,767</td><td>Used by addi/slti/lw/sw offsets — sign-extended</td></tr>
+        <tr><td>branch offset (in words)</td><td>16 bits, signed</td><td>−32,768 to 32,767 words</td><td>×4 → −131,072 to +131,068 bytes reachable from PC+4</td></tr>
+        <tr><td>jump address field</td><td>26 bits</td><td>2²⁶ = 67,108,864 words</td><td>×4 → 256 MB directly jumpable within the current segment</td></tr>
+      </table>
+
+      <h3 class="sub">Worked example 1 — "How many unique R-type operations can MIPS support?"</h3>
+      <pre>funct field width = 6 bits
+Max distinct functions = 2^6 = 64
+
+→ MIPS can encode up to 64 different R-type operations
+   (all sharing opcode 000000), even though only a handful are used.</pre>
+
+      <h3 class="sub">Worked example 2 — "What is the maximum positive branch offset in bytes?"</h3>
+      <pre>Branch immediate field = 16 bits, signed, counted in WORDS (not bytes)
+Max positive value = 2^15 - 1 = 32,767 words
+In bytes: 32,767 × 4 = 131,068 bytes forward from PC+4
+
+Max negative value = -2^15 = -32,768 words
+In bytes: -32,768 × 4 = -131,072 bytes backward from PC+4</pre>
+
+      <h3 class="sub">Worked example 3 — "How large a memory region can a single j instruction reach?"</h3>
+      <pre>Jump address field = 26 bits → 2^26 = 67,108,864 distinct word addresses
+Each word = 4 bytes → 67,108,864 × 4 = 268,435,456 bytes = 256 MB
+
+Caveat: this 256 MB is a *segment* — the top 4 bits of the target
+address come from the current PC, not from the instruction itself.
+A j instruction cannot jump completely anywhere in a 32-bit space,
+only within the current 256 MB-aligned region.</pre>
+
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Confusing "number of registers a field can address" (2⁵=32, from the 5-bit register fields) with "number of opcodes possible" (2⁶=64, from the 6-bit opcode field). Exam questions love to swap these two numbers as distractors.
+      </div>
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Forgetting that branch/jump fields store <strong>word</strong> counts, not byte counts — always multiply the field's raw range by 4 when the question asks for a byte-based answer.
+      </div>
+      <div class="callout pitfall">
+        <div class="lbl">⚠️ Common pitfall</div>
+        Using the unsigned range (0 to 2ⁿ−1) when the question implies a signed field (like immediates for addi or branch offsets), or vice-versa. Always check: does this field need to represent negative values? If yes → signed formula.
+      </div>
+    </section>
+
+    <!-- ============ MOCK QUESTION ============ -->
+    <section class="card" id="mock" data-tab="Mock Exam">
+      <h2>Full Mock Question — Solved Step by Step</h2>
+      <p class="kicker">A single multi-part question exactly in the shape your exam is likely to take, combining all four topics.</p>
+
+      <p><strong>Question:</strong> Given the C code below, with <code class="inline">count=$s0, limit=$s1, arr (base)=$s2, idx=$s3</code>:</p>
+      <pre>while (count &lt; limit) {
+    arr[idx] = count;
+    count = count + 1;
+}</pre>
+
+      <details open>
+        <summary>Part A — Convert to MIPS assembly</summary>
+        <div class="inner">
+<pre>Loop:
+  slt  $t0, $s0, $s1       <span class="c"># t0 = 1 if count < limit</span>
+  beq  $t0, $zero, Exit    <span class="c"># exit when condition false</span>
+  sll  $t1, $s3, 2         <span class="c"># t1 = idx × 4 (word offset)</span>
+  add  $t2, $s2, $t1       <span class="c"># t2 = address of arr[idx]</span>
+  sw   $s0, 0($t2)         <span class="c"># arr[idx] = count</span>
+  addi $s0, $s0, 1         <span class="c"># count = count + 1</span>
+  j    Loop
+Exit:</pre>
+          <p><em>Why this shape:</em> classic loop skeleton (label → test → body → jump-back → exit label) from the Loops section, combined with the variable-index array pattern from the Arrays section.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Part B — Encode <code class="inline">sw $s0, 0($t2)</code> into machine code</summary>
+        <div class="inner">
+<pre>opcode(sw) = 101011
+rs = $t2 = 10 = 01010
+rt = $s0 = 16 = 10000
+immediate = 0 = 0000000000000000
+
+Binary: 101011 01010 10000 0000000000000000
+Hex   : 0xAC500000</pre>
+        </div>
+      </details>
+
+      <details>
+        <summary>Part C — What is the maximum number of registers MIPS can encode in one field, and why?</summary>
+        <div class="inner">
+          <p>Each register field (rs, rt, rd) is <strong>5 bits</strong> wide → <code class="inline">2⁵ = 32</code> distinct values — which is exactly why MIPS has exactly 32 general-purpose registers ($0–$31).</p>
+        </div>
+      </details>
+
+      <div class="callout tip">
+        <div class="lbl">💡 Why this question style is common</div>
+        Combining "write the assembly" + "encode one line" + "answer a field-size fact" in a single multi-part question is a very typical way to test all four syllabus topics without writing four separate long questions. Practice moving fluidly between these three sub-skills.
+      </div>
+    </section>
+
+    <!-- ============ PITFALLS MASTER LIST ============ -->
+    <section class="card" id="pitfalls" data-tab="Pitfalls">
+      <h2>Master Pitfall Checklist</h2>
+      <p class="kicker">Skim this list right before you submit your answer script.</p>
+      <ul class="checklist">
+        <li>Destination register comes <strong>first</strong> in R-type syntax: <code class="inline">add $d,$s,$t</code> — not last.</li>
+        <li>Array/struct offsets are always <strong>index × 4</strong> (word = 4 bytes) — never the raw index.</li>
+        <li>Variable array indices need <code class="inline">sll (index,2)</code> then <code class="inline">add</code> to base — you cannot write <code class="inline">i*4($reg)</code> directly.</li>
+        <li>Every true/if branch that isn't the last one before the end label needs its own <code class="inline">j end</code> — otherwise execution falls through into the next block.</li>
+        <li>For &lt;=/&gt;= comparisons, test the negated strict inequality (e.g. a&lt;=b ⇔ NOT(b&lt;a)) rather than reusing the &lt;/&gt; code unmodified.</li>
+        <li>Loop exit branches use the <strong>opposite</strong> of the while-condition (equal‑condition loop exits on <code class="inline">bne</code>, not‑equal‑condition loop exits on <code class="inline">beq</code>).</li>
+        <li><code class="inline">$t</code> registers are never safe across a function call; <code class="inline">$s</code> registers must be saved/restored by the callee if used.</li>
+        <li><code class="inline">andi</code>/<code class="inline">ori</code> only work with a literal constant operand — use plain <code class="inline">and</code>/<code class="inline">or</code> when both operands are registers.</li>
+        <li>Modulus-by-power-of-2 formula subtracts from the <strong>original</strong> value, not an intermediate shifted copy: <code class="inline">a − ((a&gt;&gt;n)&lt;&lt;n)</code>.</li>
+        <li>R-type machine-code field order is <code class="inline">opcode, rs, rt, rd, shamt, funct</code> — don't swap rd into the rs slot.</li>
+        <li>Branch/jump address fields store <strong>word</strong> counts (divide byte distance by 4) — always convert back to bytes if the question asks for a byte answer.</li>
+        <li>Know whether a field is signed or unsigned before computing its max range — immediates and branch offsets are signed; andi/ori constants are typically treated as unsigned.</li>
+        <li>Stack allocation size = (number of local variables) × 4 bytes; remember <code class="inline">$sp</code> moves via subtraction to allocate, addition to deallocate.</li>
+      </ul>
+    </section>
+
+    <!-- ============ STRATEGY ============ -->
+    <section class="card" id="strategy" data-tab="Strategy">
+      <h2>Exam-Day Strategy &amp; Question Analysis</h2>
+
+      <h3 class="sub">How questions are usually phrased</h3>
+      <table>
+        <tr><th>Phrase you'll see</th><th>What it actually wants</th></tr>
+        <tr><td>"Convert the following C code to MIPS assembly, given the register assignment…"</td><td>Straight C→MIPS translation — identify branch/loop/array/function pattern first, then apply the matching skeleton from this guide.</td></tr>
+        <tr><td>"What is the machine code (in binary/hex) for the instruction…"</td><td>Identify R/I/J type → look up opcode/funct → convert each register to its 5-bit number → assemble the bit string → convert to hex if asked.</td></tr>
+        <tr><td>"How many distinct … can be represented / addressed / encoded"</td><td>Field-size question — find the field width n, then apply 2ⁿ (unsigned) or the signed range formula.</td></tr>
+        <tr><td>"What is the maximum offset/displacement …"</td><td>Field-size question in disguise — usually needs the ×4 word-to-byte conversion on top of the raw 2ⁿ range.</td></tr>
+      </table>
+
+      <h3 class="sub">Time-budget suggestion for a typical mixed paper</h3>
+      <ul>
+        <li><strong>Skim the whole paper first</strong> — mark which questions are pure C→MIPS (fast, if you know the patterns) vs. machine-code encoding (slower, needs careful bit arithmetic).</li>
+        <li>Do C→MIPS conversion questions first — highest marks-per-minute once the branch/loop/array/function patterns are memorized.</li>
+        <li>For machine-code questions, write out the field template (<code class="inline">opcode | rs | rt | rd | shamt | funct</code>) on scratch paper <em>before</em> filling in numbers — this prevents field-order mistakes under time pressure.</li>
+        <li>Leave 5 minutes at the end to re-check every branch instruction (beq vs bne) and every array offset (×4) — these are the two highest-frequency silly mistakes.</li>
+      </ul>
+
+      <h3 class="sub">60-second self-test before you're confident</h3>
+      <p>Can you answer these without looking back at this guide?</p>
+      <ol>
+        <li>What does <code class="inline">slt $t0, $s1, $s2</code> compute, and how do you use it to implement <code class="inline">if(a&gt;=b)</code>?</li>
+        <li>Why is the offset for <code class="inline">A[8]</code> equal to 32, not 8?</li>
+        <li>Which registers must a function save before overwriting, and which can it freely destroy?</li>
+        <li>In an R-type encoding, which field holds the destination register — and is it the 2nd or 3rd operand written in the assembly line?</li>
+        <li>How many distinct values can a 5-bit field hold, and how many can a 6-bit field hold?</li>
+      </ol>
+      <details>
+        <summary>Show answers</summary>
+        <div class="inner">
+          <ol>
+            <li><code class="inline">slt $t0,$s1,$s2</code> sets $t0=1 if a&lt;b. For a&gt;=b, test <code class="inline">bne $t0,$zero,false_label</code> — if a&lt;b is true, jump away from the true branch.</li>
+            <li>Memory is byte-addressable but each word is 4 bytes, so index 8 sits 8×4=32 bytes past the array's base address.</li>
+            <li>A function must save/restore any <code class="inline">$s0–$s7</code> it uses; <code class="inline">$t0–$t9</code> can be overwritten freely by anyone, including the function it calls.</li>
+            <li>The <strong>rd</strong> field holds the destination — in assembly <code class="inline">add $rd,$rs,$rt</code> it's written 1st (leftmost), but in the encoded instruction it's the <strong>3rd</strong> field after opcode, rs, rt.</li>
+            <li>5-bit field → 2⁵ = 32 values. 6-bit field → 2⁶ = 64 values.</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <footer>
+      <div class="stamp">Best of luck, Tanvir!</div>
+      <p>Built from your CSE 3313 lecture slides + verified MIPS field arithmetic. Cross-check Topics 3 &amp; 4 against your own course notes if your professor's opcode table differs.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  const toggle = document.getElementById('themeToggle');
+  toggle.addEventListener('click', () => {
+    const isLight = document.documentElement.classList.toggle('light');
+    toggle.textContent = isLight ? '☀️ Light' : '🌙 Dark';
+    toggle.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+  });
+</script>
+</body>
+</html>
